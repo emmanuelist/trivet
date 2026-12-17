@@ -33,6 +33,7 @@ Network limits per transaction (testnet = mainnet): 400M instructions · 40 MiB 
 | Our Blend v2 instance: pool (oracle = Trivet), backstop, factory, emitter, comet, test BLND | `contracts/scripts/blend-testnet.env` | deployed 2026-12-17 from Blend's testnet code hashes (E-009) |
 | ReplayFeed (disclosed stand-in, D-007, D-010) | `CBSBWVOPIPJWFICVI6CPHLSVGQSAZGEN6GRAVVEW4O6N3CCFIIFUFWCB` | deployed 2026-12-17 with `deploy-replay-testnet.sh`; passthrough equals Reflector (E-017) |
 | Trivet replay instance (D-003 config, ReplayFeed in Reflector's slot) | `CCOBZHGRO5F3KU7PATAZ4XJB5HLEYJXBWVXY2DFUYVYQNWIUNFL6425G` | deployed 2026-12-17 with `deploy-testnet.sh <id> replay <ReplayFeed>` |
+| Trivet replay instance, Chainlink out (ReplayFeed in Reflector's slot, Chainlink window 600 s, D-014) | `CCIMMWMHMJADUVWLLYJFVCR56LHY4RHDVVURVX5DVBKYGXSFAAIK4EBG` | deployed 2026-12-17 with `deploy-testnet.sh <id> replay-two <ReplayFeed>` (E-023) |
 | Replay pools: single feed (oracle = ReplayFeed) / Trivet (oracle = replay instance) | `CACVPMUB…AZPE` / `CAUX5ITK…X5C7` (full ids in `blend-testnet.env`) | deployed 2026-12-17 with `deploy-pool-testnet.sh` |
 Blend's testnet comet factory `CDX2TKEL…T4JY`: `new_c_pool(salt, controller, tokens, weights, balances, swap_fee)`; Blend's own comet uses 80/20 weights and a 0.3% fee (`30000`). Source of hashes and factory: blend-capital/blend-utils `testnet.contracts.json` (read 2026-12-17).
 Reflector's testnet feed takes `Other("XLM")`, `Other("BTC")`, `Other("ETH")`, `Other("USDC")` (simulated 2026-12-17).

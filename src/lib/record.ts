@@ -22,11 +22,12 @@ export const GAP_S = 45 * 60;
 export const RANGES = { "24h": 24 * 3600, "7d": 7 * 24 * 3600 } as const;
 export type Range = keyof typeof RANGES;
 
-export type InstanceKey = "standard" | "strict" | "replay";
+export type InstanceKey = "standard" | "strict" | "replay" | "replayTwo";
 export const INSTANCES: { key: InstanceKey; contract: string; recorded: boolean }[] = [
   { key: "standard", contract: net.trivet, recorded: true },
   { key: "strict", contract: net.trivetStrict, recorded: true },
   { key: "replay", contract: net.replay.trivet, recorded: false },
+  { key: "replayTwo", contract: net.replay.trivetTwo, recorded: false },
 ];
 
 export type Decision = {

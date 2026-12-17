@@ -30,6 +30,10 @@ const INSTANCE: Record<InstanceKey, { name: string; note: string }> = {
     name: "Replay",
     note: "ReplayFeed in Reflector's slot. It decides when a replay is recorded or a pool borrows through it, not on a schedule.",
   },
+  replayTwo: {
+    name: "Replay, Chainlink out",
+    note: "ReplayFeed in Reflector's slot, and Chainlink held to a 10-minute window it is usually older than, so only two networks count. When the replayed jump arrives the two disagree, and it refuses. It decides when a replay is recorded, not on a schedule.",
+  },
 };
 
 const RANGE_WORD: Record<Range, string> = { "24h": "24 hours", "7d": "7 days" };
