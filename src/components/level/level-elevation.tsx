@@ -4,20 +4,20 @@
 import { FILL, LegReadout, PriceFigure, Provenance, STROKE, VerdictChip } from "./parts";
 import { SPAN, view, type LegView, type Read } from "./model";
 
-const W = 600;
-const CX = W / 2;
-const HALF = 252; // vial half-width
-const VY = 56; // vial top
-const VH = 60; // vial height
-const VB = VY + VH; // vial bottom
-const FOOT_Y = 470;
+export const W = 600;
+export const CX = W / 2;
+export const HALF = 252; // vial half-width
+export const VY = 56; // vial top
+export const VH = 60; // vial height
+export const VB = VY + VH; // vial bottom
+export const FOOT_Y = 470;
 const FEET = [110, 300, 490];
-const INNER = HALF - VH / 2; // furthest a contact point can sit inside the rounded ends
+export const INNER = HALF - VH / 2; // furthest a contact point can sit inside the rounded ends
 
-const vx = (x: number) => CX + x * INNER;
+export const vx = (x: number) => CX + x * INNER;
 
 /** A tapered bar from (fx, FOOT_Y) to (tx, ty), bending once like an extruded profile. */
-function legPath(fx: number, tx: number, ty: number, wFoot = 16, wTop = 7) {
+export function legPath(fx: number, tx: number, ty: number, wFoot = 16, wTop = 7) {
   const midY = (FOOT_Y + ty) / 2;
   const l = (dx: number) => `M${fx - wFoot / 2},${FOOT_Y} C${fx - wFoot / 2},${midY} ${tx - wTop / 2 + dx},${midY} ${tx - wTop / 2},${ty}`;
   return `${l(0)} L${tx + wTop / 2},${ty} C${tx + wTop / 2},${midY} ${fx + wFoot / 2},${midY} ${fx + wFoot / 2},${FOOT_Y} Z`;
@@ -54,7 +54,12 @@ function Leg({ leg, foot }: { leg: LegView; foot: number }) {
         <circle cx={tx} cy={VB + 12} r="6" fill="none" strokeWidth="2" className={STROKE.leg} />
       )}
       {leg.offScale && (
-        <text x={tx} y={VB + 48} textAnchor="middle" className={`font-mono text-[22px] ${FILL.wide}`}>
+        <text
+          x={tx > CX ? tx - 22 : tx + 22}
+          y={VB + 40}
+          textAnchor={tx > CX ? "end" : "start"}
+          className={`font-mono text-[22px] ${FILL.wide}`}
+        >
           off scale
         </text>
       )}
@@ -62,7 +67,7 @@ function Leg({ leg, foot }: { leg: LegView; foot: number }) {
   );
 }
 
-export function LevelElevation({ read }: { read: Read }) {
+export function LevelElevation({ read, afterPrice }: { read: Read; afterPrice?: React.ReactNode }) {
   const v = view(read);
   const mark = INNER / SPAN;
   return (
@@ -74,6 +79,7 @@ export function LevelElevation({ read }: { read: Read }) {
         <VerdictChip tone={v.tone} word={v.verdictWord} nAgree={v.nAgree} />
         <PriceFigure price={v.price} asset={read.asset} className="text-[clamp(3.5rem,2.4rem+4.5vw,6.5rem)]" />
       </div>
+      {afterPrice}
 
       <figure className="mt-6">
         <svg viewBox={`0 0 ${W} ${FOOT_Y + 14}`} className="block h-auto w-full" role="img" aria-label={v.summary}>

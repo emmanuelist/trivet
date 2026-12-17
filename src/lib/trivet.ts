@@ -9,7 +9,6 @@ import {
   Account,
   Address,
   Contract,
-  Keypair,
   rpc,
   scValToNative,
   TransactionBuilder,
@@ -18,53 +17,8 @@ import {
 import { cacheLife } from "next/cache";
 import net from "./network.json";
 
-export const NETWORKS = ["reflector", "redstone", "chainlink"] as const;
-export type Network = (typeof NETWORKS)[number];
-export type LegStatus = "Agrees" | "Overruled" | "Stale" | "Silent" | "Alone";
-export type Verdict = "Agreed" | "RefusedWide" | "RefusedStale";
-export type AssetCode = keyof typeof net.assets;
-
-export const NETWORK_NAME: Record<Network, string> = {
-  reflector: "Reflector",
-  redstone: "RedStone",
-  chainlink: "Chainlink",
-};
-
-/** Prices are fixed-point integers with this many decimals, as Trivet's `decimals()` returns. */
-export const PRICE_DECIMALS = 14;
-
-export type Leg = {
-  network: Network;
-  status: LegStatus;
-  /** 14-decimal integer as a string; "0" when the network returned nothing usable. */
-  price: string;
-  /** Unix seconds of the reading; 0 when silent. */
-  timestamp: number;
-  /** This network's freshness window for the asset, in seconds. */
-  windowS: number;
-  /** Distance from the reference (the median of the fresh readings), in basis points. */
-  deviationBps: number | null;
-};
-
-export type LevelRead =
-  | {
-      ok: true;
-      asset: AssetCode;
-      contract: string;
-      verdict: Verdict;
-      /** The agreed price (14 decimals); "0" on a refusal. */
-      price: string;
-      /** Timestamp of the oldest agreeing reading; 0 on a refusal. */
-      priceTimestamp: number;
-      /** Ledger close time the rule ran at (unix seconds). */
-      readAt: number;
-      ledger: number;
-      toleranceBps: number;
-      /** Median of the fresh readings, which the tolerance is measured from; null under two fresh. */
-      reference: string | null;
-      legs: Leg[];
-    }
-  | { ok: false; asset: AssetCode; contract: string; error: string; attemptedAt: string };
+export * from "./trivet-types";
+import { NETWORKS, type AssetCode, type Leg, type LegStatus, type LevelRead, type Network, type Verdict } from "./trivet-types";
 
 type RawLeg = { status: [LegStatus]; price: bigint; timestamp: bigint };
 type RawOutcome = {
@@ -82,12 +36,16 @@ type RawFeed = {
   windows: Record<Network, bigint>;
 };
 
+/** The all-zero public key: valid, unfunded, never used to sign. */
+const SIMULATION_SOURCE = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
+
 const rpcUrl = () => process.env.STELLAR_RPC_URL || net.defaultRpcUrl;
 
-async function simulate(contractId: string, method: string, ...args: xdr.ScVal[]) {
+export async function simulate(contractId: string, method: string, ...args: xdr.ScVal[]) {
   const server = new rpc.Server(rpcUrl());
-  // Simulation needs a source account but never a signature or an existing account.
-  const source = new Account(Keypair.random().publicKey(), "0");
+  // Simulation needs a source account but never a signature or an existing account: a fixed,
+  // valid public key keeps every read deterministic (and prerenderable).
+  const source = new Account(SIMULATION_SOURCE, "0");
   const tx = new TransactionBuilder(source, { fee: "100", networkPassphrase: net.passphrase })
     .addOperation(new Contract(contractId).call(method, ...args))
     .setTimeout(30)
@@ -118,11 +76,19 @@ async function readFeeds(contractId: string): Promise<RawFeed[]> {
   return (await simulate(contractId, "feeds")).value as RawFeed[];
 }
 
+/** The decision as of the latest ledger, uncached: for pages that follow a replay live. */
+export async function readLevelNow(contractId: string, asset: AssetCode): Promise<Extract<LevelRead, { ok: true }>> {
+  return readOutcome(contractId, asset);
+}
+
+export function assetArg(asset: AssetCode) {
+  return xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), new Address(net.assets[asset]).toScVal()]);
+}
+
 async function readOutcome(contractId: string, asset: AssetCode) {
   const token = net.assets[asset];
-  const arg = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), new Address(token).toScVal()]);
   const [{ value, ledger }, feeds] = await Promise.all([
-    simulate(contractId, "record", arg),
+    simulate(contractId, "record", assetArg(asset)),
     readFeeds(contractId),
   ]);
   const feed = feeds.find((f) => f.asset[1] === token);

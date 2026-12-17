@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Martian_Mono } from "next/font/google";
+import { Masthead } from "@/components/masthead";
 import site from "@/lib/site.json";
 import "./globals.css";
 
@@ -31,7 +32,10 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${bricolage.variable} ${martian.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <Masthead />
+        {children}
+      </body>
     </html>
   );
 }

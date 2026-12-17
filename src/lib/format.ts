@@ -1,6 +1,6 @@
 // Display formatting for Trivet's fixed-point values. Every number on screen goes through here.
 
-import { PRICE_DECIMALS } from "./trivet";
+import { PRICE_DECIMALS } from "./trivet-types";
 
 /** A 14-decimal integer string as an exact decimal string ("11425849987580" -> "0.11425849987580"). */
 export function toDecimal(raw: string, decimals = PRICE_DECIMALS): string {
@@ -9,6 +9,11 @@ export function toDecimal(raw: string, decimals = PRICE_DECIMALS): string {
   const int = digits.slice(0, -decimals);
   const frac = digits.slice(-decimals);
   return `${neg ? "-" : ""}${int}.${frac}`;
+}
+
+/** A 14-decimal integer string as a number, for display arithmetic only. */
+export function toNumber(raw: string): number {
+  return Number(toDecimal(raw));
 }
 
 /**

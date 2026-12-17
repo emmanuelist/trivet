@@ -1,8 +1,8 @@
 // The level's geometry and words, derived only from Trivet's own outcome. Every surface that draws the
 // level uses this, so the states mean the same thing everywhere.
 
-import type { Leg, LegStatus, LevelRead, Verdict } from "@/lib/trivet";
-import { NETWORK_NAME } from "@/lib/trivet";
+import type { Leg, LegStatus, LevelRead, Verdict } from "@/lib/trivet-types";
+import { NETWORK_NAME } from "@/lib/trivet-types";
 import { duration, pct, priceParts } from "@/lib/format";
 
 export type Read = Extract<LevelRead, { ok: true }>;

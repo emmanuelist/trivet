@@ -1,0 +1,305 @@
+{
+  "note": "The replay page play button: the play transaction it sent (Soroban RPC getTransaction, xdrFormat json) and the page API read during the poisoned hold",
+  "hash": "549ece5dbfdc17b947e2b06aadce1680eb0352102f893975842d6ce222c2d4ca",
+  "transaction": {
+    "status": "SUCCESS",
+    "ledger": 6291409,
+    "createdAt": "1797480699",
+    "envelopeJson": {
+      "tx": {
+        "tx": {
+          "source_account": "GCDFCUGY7WRRKJJ5DME5I53IPJGO366XU3OOAAO5YRTOXUXU4P6GEJV5",
+          "fee": 1008992,
+          "seq_num": "27021172562460673",
+          "cond": {
+            "time": {
+              "min_time": "0",
+              "max_time": "1797480753"
+            }
+          },
+          "memo": "none",
+          "operations": [
+            {
+              "source_account": null,
+              "body": {
+                "invoke_host_function": {
+                  "host_function": {
+                    "invoke_contract": {
+                      "contract_address": "CBSBWVOPIPJWFICVI6CPHLSVGQSAZGEN6GRAVVEW4O6N3CCFIIFUFWCB",
+                      "function_name": "play",
+                      "args": []
+                    }
+                  },
+                  "auth": []
+                }
+              }
+            }
+          ],
+          "ext": {
+            "v1": {
+              "ext": "v0",
+              "resources": {
+                "footprint": {
+                  "read_only": [
+                    {
+                      "contract_code": {
+                        "hash": "21d44255c33988d9b179d16896e5fc6e5db1f0b119046b970335427a6cdd53b5"
+                      }
+                    }
+                  ],
+                  "read_write": [
+                    {
+                      "contract_data": {
+                        "contract": "CBSBWVOPIPJWFICVI6CPHLSVGQSAZGEN6GRAVVEW4O6N3CCFIIFUFWCB",
+                        "key": "ledger_key_contract_instance",
+                        "durability": "persistent"
+                      }
+                    }
+                  ]
+                },
+                "instructions": 677102,
+                "disk_read_bytes": 0,
+                "write_bytes": 824
+              },
+              "resource_fee": "8992"
+            }
+          }
+        },
+        "signatures": [
+          {
+            "hint": "f4e3fc62",
+            "signature": "a4997073aaecfcd227ef0dd76552ea23a2615c5c993a082c87422fede0cb5ed5eb66fb2467b3b55131e7b34634b11be2a559370c155adce211a84a52bb36ce0a"
+          }
+        ]
+      }
+    },
+    "events": {
+      "transactionEventsJson": [
+        {
+          "stage": "before_all_txs",
+          "event": {
+            "ext": "v0",
+            "contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+            "type": "contract",
+            "body": {
+              "v0": {
+                "topics": [
+                  {
+                    "symbol": "fee"
+                  },
+                  {
+                    "address": "GCDFCUGY7WRRKJJ5DME5I53IPJGO366XU3OOAAO5YRTOXUXU4P6GEJV5"
+                  }
+                ],
+                "data": {
+                  "i128": "9092"
+                }
+              }
+            }
+          }
+        },
+        {
+          "stage": "after_all_txs",
+          "event": {
+            "ext": "v0",
+            "contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+            "type": "contract",
+            "body": {
+              "v0": {
+                "topics": [
+                  {
+                    "symbol": "fee"
+                  },
+                  {
+                    "address": "GCDFCUGY7WRRKJJ5DME5I53IPJGO366XU3OOAAO5YRTOXUXU4P6GEJV5"
+                  }
+                ],
+                "data": {
+                  "i128": "-4940"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "contractEventsJson": [
+        [
+          {
+            "ext": "v0",
+            "contract_id": "CBSBWVOPIPJWFICVI6CPHLSVGQSAZGEN6GRAVVEW4O6N3CCFIIFUFWCB",
+            "type": "contract",
+            "body": {
+              "v0": {
+                "topics": [
+                  {
+                    "symbol": "replay_started"
+                  },
+                  {
+                    "symbol": "XLM"
+                  }
+                ],
+                "data": {
+                  "map": [
+                    {
+                      "key": {
+                        "symbol": "ends"
+                      },
+                      "val": {
+                        "u64": "1797482679"
+                      }
+                    },
+                    {
+                      "key": {
+                        "symbol": "rounds"
+                      },
+                      "val": {
+                        "vec": [
+                          {
+                            "i128": "105742642288368"
+                          },
+                          {
+                            "i128": "105742379403813"
+                          },
+                          {
+                            "i128": "10673728301028137"
+                          },
+                          {
+                            "i128": "10673728301028137"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "key": {
+                        "symbol": "started"
+                      },
+                      "val": {
+                        "u64": "1797480699"
+                      }
+                    },
+                    {
+                      "key": {
+                        "symbol": "step"
+                      },
+                      "val": {
+                        "u64": "60"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ]
+    }
+  },
+  "apiReplay": {
+    "ok": true,
+    "readAt": 1797481114,
+    "ledger": 6291492,
+    "replay": {
+      "started": 1797480699,
+      "ends": 1797482679,
+      "round": 3
+    },
+    "rounds": [
+      "105742642288368",
+      "105742379403813",
+      "10673728301028137",
+      "10673728301028137"
+    ],
+    "step": 60,
+    "hold": 1800,
+    "cXlm": 0.75,
+    "lUsdc": 0.9,
+    "single": {
+      "xlm": {
+        "price": "1161599001834524",
+        "timestamp": 1797480900
+      },
+      "usdc": {
+        "price": "99984110273817",
+        "timestamp": 1797480900
+      }
+    },
+    "trivet": {
+      "xlm": {
+        "ok": true,
+        "asset": "XLM",
+        "contract": "CCOBZHGRO5F3KU7PATAZ4XJB5HLEYJXBWVXY2DFUYVYQNWIUNFL6425G",
+        "verdict": "Agreed",
+        "price": "11485721115909",
+        "priceTimestamp": 1797478829,
+        "readAt": 1797481114,
+        "ledger": 6291492,
+        "toleranceBps": 50,
+        "reference": "11486525000000",
+        "legs": [
+          {
+            "network": "reflector",
+            "status": "Overruled",
+            "price": "1161599001834524",
+            "timestamp": 1797480900,
+            "windowS": 900,
+            "deviationBps": 1001271.03
+          },
+          {
+            "network": "redstone",
+            "status": "Agrees",
+            "price": "11486525000000",
+            "timestamp": 1797479520,
+            "windowS": 18000,
+            "deviationBps": 0
+          },
+          {
+            "network": "chainlink",
+            "status": "Agrees",
+            "price": "11484917231819",
+            "timestamp": 1797478829,
+            "windowS": 21600,
+            "deviationBps": -1.39
+          }
+        ]
+      },
+      "usdc": {
+        "ok": true,
+        "asset": "USDC",
+        "contract": "CCOBZHGRO5F3KU7PATAZ4XJB5HLEYJXBWVXY2DFUYVYQNWIUNFL6425G",
+        "verdict": "Agreed",
+        "price": "99984110273817",
+        "priceTimestamp": 1797451529,
+        "readAt": 1797481114,
+        "ledger": 6291492,
+        "toleranceBps": 25,
+        "reference": "99984110273817",
+        "legs": [
+          {
+            "network": "reflector",
+            "status": "Agrees",
+            "price": "99984110273817",
+            "timestamp": 1797480900,
+            "windowS": 900,
+            "deviationBps": 0
+          },
+          {
+            "network": "redstone",
+            "status": "Agrees",
+            "price": "99985350000000",
+            "timestamp": 1797475000,
+            "windowS": 54000,
+            "deviationBps": 0.12
+          },
+          {
+            "network": "chainlink",
+            "status": "Agrees",
+            "price": "99980339000000",
+            "timestamp": 1797451529,
+            "windowS": 86400,
+            "deviationBps": -0.37
+          }
+        ]
+      }
+    }
+  }
+}
