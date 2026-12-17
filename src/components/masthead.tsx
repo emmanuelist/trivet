@@ -16,7 +16,7 @@ export function Masthead() {
           {/* Under 360 px the mark alone stands for the name; screen readers still hear it. */}
           <span className="max-[359px]:sr-only">Trivet</span>
         </Link>
-        <NavLink href="/">Level</NavLink>
+        <NavLink href="/" section="/level/">Level</NavLink>
         <NavLink href="/replay">Replay</NavLink>
         <NavLink href="/record">Record</NavLink>
         <p className="ml-auto hidden items-center border-l border-divider pl-3 font-mono text-label uppercase wdth-data text-text-muted sm:flex sm:pl-5">

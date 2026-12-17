@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // A masthead link that marks the current page for screen readers and the eye alike.
-export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const current = usePathname() === href;
+// `section` marks the link current on the pages below it too (the level's per-asset pages).
+export function NavLink({ href, section, children }: { href: string; section?: string; children: React.ReactNode }) {
+  const path = usePathname();
+  const current = path === href || (!!section && path.startsWith(section));
   return (
     <Link
       href={href}

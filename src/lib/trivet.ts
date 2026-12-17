@@ -76,6 +76,15 @@ export async function readFeeds(contractId: string): Promise<RawFeed[]> {
   return (await simulate(contractId, "feeds")).value as RawFeed[];
 }
 
+export type RawSources = Record<Network, string>;
+
+/** The three oracle contracts a deployment reads, as set at its construction. */
+export async function readSources(contractId: string): Promise<RawSources> {
+  "use cache";
+  cacheLife("hours"); // immutable, like the feeds
+  return (await simulate(contractId, "sources")).value as RawSources;
+}
+
 /** The decision as of the latest ledger, uncached: for pages that follow a replay live. */
 export async function readLevelNow(contractId: string, asset: AssetCode): Promise<Extract<LevelRead, { ok: true }>> {
   return readOutcome(contractId, asset);

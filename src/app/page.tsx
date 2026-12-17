@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PRIMARY, SECONDARY } from "@/components/action";
+import { AssetSwitch } from "@/components/asset-switch";
 import { Level } from "@/components/level/level";
 import site from "@/lib/site.json";
 
@@ -50,6 +51,7 @@ export default function Home() {
         </nav>
         <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <Level />
+          <AssetSwitch current="xlm" label="Every asset" className="mx-auto mt-8 max-w-[38rem]" />
         </div>
         <p className="max-w-[65ch] text-lede text-pretty text-text-muted lg:col-start-1 lg:row-start-3 lg:self-start">{site.lede}</p>
       </div>

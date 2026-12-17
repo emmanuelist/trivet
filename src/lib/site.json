@@ -1,6 +1,6 @@
 {
   "name": "Trivet",
   "thesis": "Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.",
-  "lede": "In development on Stellar testnet. Trivet reads three separately operated oracle networks (Reflector, RedStone and Chainlink) and gives a Blend lending pool a price only when at least two are fresh and agree within a public tolerance; otherwise it gives no price, and the borrow reverts.",
+  "lede": "Live on Stellar testnet. Trivet reads three separately operated oracle networks (Reflector, RedStone and Chainlink) and gives a Blend lending pool a price only when at least two are fresh and agree within a public tolerance; otherwise it gives no price, and the borrow reverts.",
   "themeColor": "#1a1b16"
 }
