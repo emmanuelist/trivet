@@ -11,3 +11,5 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 ## Proofs
 | # | Date | Claim | Proof | Commit |
 |---|---|---|---|---|
+| E-001 | 2026-12-17 | CI gate green on the first commit (lint, typecheck, build, secret scan) | [Actions run 49948349828](https://github.com/emmanuelist/trivet/actions/runs/49948349828) | 414e8e2 |
+| E-002 | 2026-12-17 | Production serves the claim in server-rendered HTML | https://trivet-eight.vercel.app (curl: HTTP 200, h1 and og:image present) | 414e8e2 |
