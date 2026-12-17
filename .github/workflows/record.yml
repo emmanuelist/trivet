@@ -1,11 +1,9 @@
 name: record
 
 # Writes Trivet's decision for every asset on both testnet deployments to the chain as a Level
-# event, refusals included (scripts/record.mjs; docs/DECISIONS.md D-006). GitHub may start
-# scheduled runs late, so the cadence is "about every 10 minutes".
+# event, refusals included (scripts/record.mjs; docs/DECISIONS.md D-006). Run by hand only: the
+# scheduled recorder is the app's /api/record route on a Vercel schedule (vercel.json, D-012).
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 concurrency:

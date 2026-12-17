@@ -55,7 +55,7 @@ export type LegView = Leg & {
   tone: LegTone;
 };
 
-export function legView(read: Read, leg: Leg): LegView {
+export function legView(read: Pick<Read, "readAt" | "toleranceBps">, leg: Leg): LegView {
   const tol = read.toleranceBps;
   const raw = leg.deviationBps === null ? null : leg.deviationBps / (tol * SPAN);
   const x = raw === null ? null : Math.max(-1, Math.min(1, raw));

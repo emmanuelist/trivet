@@ -2,7 +2,8 @@
 // deployments, so each decision, refusals included, is written on chain as a `Level` event.
 //
 // A refused borrow reverts and its events are dropped (docs/DECISIONS.md D-006); these calls
-// are how the record of refusals is kept. Run every 10 minutes by .github/workflows/record.yml.
+// are how the record of refusals is kept. The scheduled recorder is the app's /api/record route
+// (src/lib/recorder.ts, on a Vercel schedule); this script runs the same calls by hand.
 //
 // Usage: RECORDER_SECRET=S... node scripts/record.mjs
 // Env:   RECORDER_SECRET (required, a funded testnet account), STELLAR_RPC_URL (optional)

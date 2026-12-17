@@ -15,7 +15,8 @@ export function Masthead() {
         </Link>
         <NavLink href="/">Level</NavLink>
         <NavLink href="/replay">Replay</NavLink>
-        <p className="ml-auto flex items-center border-l border-divider pl-3 font-mono text-label uppercase wdth-data text-text-muted sm:pl-5">
+        <NavLink href="/record">Record</NavLink>
+        <p className="ml-auto hidden items-center border-l border-divider pl-3 font-mono text-label uppercase wdth-data text-text-muted sm:flex sm:pl-5">
           {net.network}
         </p>
       </nav>

@@ -20,8 +20,8 @@ import net from "./network.json";
 export * from "./trivet-types";
 import { NETWORKS, type AssetCode, type Leg, type LegStatus, type LevelRead, type Network, type Verdict } from "./trivet-types";
 
-type RawLeg = { status: [LegStatus]; price: bigint; timestamp: bigint };
-type RawOutcome = {
+export type RawLeg = { status: [LegStatus]; price: bigint; timestamp: bigint };
+export type RawOutcome = {
   verdict: [Verdict];
   price: bigint;
   timestamp: bigint;
@@ -30,7 +30,7 @@ type RawOutcome = {
   redstone: RawLeg;
   chainlink: RawLeg;
 };
-type RawFeed = {
+export type RawFeed = {
   asset: ["Stellar", string];
   tolerance_bps: number;
   windows: Record<Network, bigint>;
@@ -70,7 +70,7 @@ function deviationBps(price: bigint, ref: bigint): number {
   return Number(((price - ref) * 1_000_000n) / ref) / 100;
 }
 
-async function readFeeds(contractId: string): Promise<RawFeed[]> {
+export async function readFeeds(contractId: string): Promise<RawFeed[]> {
   "use cache";
   cacheLife("hours"); // the configuration is immutable; this only bounds a cold start
   return (await simulate(contractId, "feeds")).value as RawFeed[];
@@ -85,16 +85,11 @@ export function assetArg(asset: AssetCode) {
   return xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), new Address(net.assets[asset]).toScVal()]);
 }
 
-async function readOutcome(contractId: string, asset: AssetCode) {
-  const token = net.assets[asset];
-  const [{ value, ledger }, feeds] = await Promise.all([
-    simulate(contractId, "record", assetArg(asset)),
-    readFeeds(contractId),
-  ]);
-  const feed = feeds.find((f) => f.asset[1] === token);
-  if (!feed) throw new Error(`${asset} is not configured on this deployment`);
-  const o = value as RawOutcome;
-
+/**
+ * The three legs of a decision, as Trivet returned or emitted them, with each one's distance from
+ * the reference: the median of the fresh readings, computed as the contract does.
+ */
+export function legsOf(o: Pick<RawOutcome, Network>, feed: RawFeed): { legs: Leg[]; ref: bigint | null } {
   const fresh = NETWORKS.filter((n) => FRESH.includes(o[n].status[0])).map((n) => o[n].price);
   const ref = median(fresh);
   const legs: Leg[] = NETWORKS.map((n) => ({
@@ -105,6 +100,19 @@ async function readOutcome(contractId: string, asset: AssetCode) {
     windowS: Number(feed.windows[n]),
     deviationBps: ref && o[n].price > 0n ? deviationBps(o[n].price, ref) : null,
   }));
+  return { legs, ref };
+}
+
+async function readOutcome(contractId: string, asset: AssetCode) {
+  const token = net.assets[asset];
+  const [{ value, ledger }, feeds] = await Promise.all([
+    simulate(contractId, "record", assetArg(asset)),
+    readFeeds(contractId),
+  ]);
+  const feed = feeds.find((f) => f.asset[1] === token);
+  if (!feed) throw new Error(`${asset} is not configured on this deployment`);
+  const o = value as RawOutcome;
+  const { legs, ref } = legsOf(o, feed);
 
   return {
     ok: true as const,

@@ -1,0 +1,30 @@
+The recorder as a scheduled route (src/app/api/record/route.ts), run once on 17 Dec 2026.
+
+1. GitHub's schedule for the recorder workflow (cron "*/10 * * * *", first enabled 03:19 UTC):
+   `gh run list --workflow record.yml`, read at 18:39 UTC, about 15 hours later
+
+   2026-12-17T16:43:02Z schedule          success 50104450585
+   2026-12-17T10:15:00Z schedule          success 50029250954
+   2026-12-17T03:19:12Z workflow_dispatch success 49966613849
+
+   Two scheduled runs in about 15 hours, where the schedule asks for about 90.
+
+2. The route, served locally by `next dev`, called as Vercel's scheduler calls it:
+
+   GET /api/record                                   -> 401
+   GET /api/record  Authorization: Bearer <wrong>    -> 401
+   GET /api/record  Authorization: Bearer $CRON_SECRET -> 200 in 48 s
+
+   standard XLM  Agreed        ledger 6301957  6abf7826c8e498bd9ce49b24f629a59e409524dc6d2222cc9b428e20f890a7ad
+   standard BTC  Agreed        ledger 6301958  2b639e95b814d854d37c22d8756070766a103457c4bb4215ef5c880c2486175a
+   standard ETH  Agreed        ledger 6301960  18db3deee64f0ac09bbc080dfd8b293b30fe66342780fe4ee6acaf909cc619b5
+   standard USDC Agreed        ledger 6301961  3e84289c4b6ed92e575ab6ecc40c1acacb3811cefb0844395e22af9d87b05412
+   strict   XLM  RefusedStale  ledger 6301962  4d4294d36a55b76b01717842db455b437fe45ad5026c4d60fdc954b939cee07b
+   strict   BTC  RefusedStale  ledger 6301963  7211b950e88adf002cc0265bc3a4e8b2a1d3779eb8df0c7d9afb03a08a34cdc3
+   strict   ETH  Agreed        ledger 6301964  f1cec2c1ed797d47eda019ea89d7d327a3d9ec84ea4ce6147baf5a06d2d5542b
+   strict   USDC RefusedStale  ledger 6301965  f66db435e31219aaa6a787eee37b78b3f324f329e2574be32e79c777c635395f
+
+   Signed by the recorder account GDT4FCMIYJUDNBJVAZSMVP2AFYSP7RV4WRRGCRMZIEKMN3Q6CL47VQNZ.
+
+3. The record page (/record) read these back from Soroban RPC getEvents: the 7-day range showed the
+   run at 18:50 UTC beside the earlier ones, each with its verdict, three readings and transaction.
