@@ -1,0 +1,59 @@
+# Context
+Verified facts about everything this project depends on. Each entry says how it was verified, so no session has to re-derive it or trust training data. Read before touching an integration.
+
+## Platforms and environments
+| Name | Kind | ID | Endpoint | Explorer | Verified |
+|---|---|---|---|---|---|
+| Stellar testnet | chain | `Test SDF Network ; September 2015` | Soroban RPC (env `STELLAR_RPC_URL`) | stellar.expert/explorer/testnet | Reads and deploys on 2026-12-11 |
+| Stellar mainnet | chain (read-only, by simulation) | `Public Global Stellar Network ; September 2015` | env `STELLAR_MAINNET_RPC_URL` | stellar.expert/explorer/public | Simulated reads 2026-12-11 and 2026-12-13 |
+
+Network limits per transaction (testnet = mainnet): 400M instructions · 40 MiB memory · 400 footprint entries · 200 disk-read entries · 200 KB disk read · 200 write entries · 132 KB transaction size.
+
+## SDKs and APIs
+| Package | Pinned | What we rely on | Verified in |
+|---|---|---|---|
+| soroban-sdk | 30.0.0 | `I256::to_i128() -> Option<i128>`, `U256::to_u128() -> Option<u128>`; generated clients have `try_*` methods returning `Result` instead of panicking | crate source (num.rs:515, num.rs:255, lib.rs:261-299) |
+| sep-40-oracle | **not used** | 1.4.0 requires soroban-sdk ^25 | crate metadata |
+| Stellar CLI | 30.0.1 | `stellar contract info interface --output json` reads a contract's on-chain spec | local install |
+
+## Contracts we call (testnet)
+| Name | Address | Interface | Verified how |
+|---|---|---|---|
+| Reflector, External CEXs & DEXs (SEP-40) | `CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63` | `lastprice(Asset) -> Option<PriceData{price: i128, timestamp: u64}>`, `decimals() -> 14`, `prices(asset, n)`; assets as `Other(Symbol)`; **timestamp in seconds** | on-chain spec + simulated reads, 2026-12-11 |
+| RedStone multi-feed adapter | `CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3` | `read_price_data(feed_ids: Vec<String>) -> Result<Vec<PriceData{package_timestamp: u64, price: U256, write_timestamp: u64}>>`; feeds "XLM", "USDC", "ETH", "BTC"; **8 decimals, timestamps in milliseconds** | on-chain spec + simulated reads, 2026-12-11 |
+| Chainlink Data Feeds proxy (DataFeedsProxy 1.0.0) | `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4` | `latest_round(data_id: BytesN<32>, decimals: u32) -> Result<Round{answer: I256, round_id: u64, timestamp: u64}, ProxyReadError>`; `decimals` rescales `answer` (pass 18); data_ids zero-padded to 32 bytes: XLM `017be2f55a000332`, BTC `01a0b4d920000332`, ETH `01d585327c000332`, USDC `01a80ff216000332`; **timestamp in seconds**; errors NoDataPresent 50, InvalidDecimals 51, RoundsToZero 52 | on-chain spec + simulated reads, 2026-12-11 |
+
+## Contracts we read (mainnet, by simulation)
+| Name | Address | Note |
+|---|---|---|
+| Reflector, External CEXs & DEXs | `CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN` | the only source behind the oracle adapter of Blend's two largest listed pools (read 2026-12-13) |
+
+## Blend v2 (what a pool expects from its oracle)
+Source: blend-contracts-v2 @0bf9b74, `pool/src/pool/pool.rs:102-130`, `status.rs`.
+- A pool calls only `decimals()` and `lastprice(Asset::Stellar(token_address))`. Trivet maps each token address to each source's own asset id.
+- `lastprice` returning `None` panics in the pool, so the action reverts: that is Trivet's refusal path.
+- `InvalidPrice` (#1210) when `timestamp + 86400 < ledger timestamp` or `price <= 0`.
+- Borrowing needs pool status 0 or 1; `set_status 0` needs the backstop threshold (`blnd⁴·usdc ≥ 100k⁵` in backstop underlying).
+- Pool deploy through the factory is permissionless with any oracle address.
+- All six Blend v2 code hashes (pool, backstop, factory, emitter, comet, comet factory) exist on testnet; pool code hash `a41fc53d…`.
+
+## Resource budget (simulated on testnet, 2026-12-11)
+| Call | Instructions | Footprint (ro/rw) |
+|---|---|---|
+| Reflector `lastprice(XLM)` | 832,446 | 2 / 0 |
+| RedStone `read_price_data(["XLM"])` | 667,398 | 3 / 0 |
+| Chainlink `latest_round(XLM, 18)` | 1,960,790 | 6 / 0 |
+| Blend `submit` borrow (2 positions, test oracle) | 4,029,627 | 14 / 4 |
+A borrow through Trivet is **estimated** at about 13M instructions (3% of the limit); unverified until measured end to end (M1).
+
+## Traps
+- RedStone's per-asset feed contracts (e.g. BTC `CA4ANRUJ…`) have their code **archived on testnet**: every call needs a restore (~1.88 XLM). Use the adapter. (simulation, 2026-12-11)
+- Units differ per source: 14 dp / seconds, 8 dp / milliseconds, I256 rescaled / seconds. A test that uses one unit everywhere hides the mismatch.
+- Chainlink and RedStone on testnet update on deviation, so stable assets go quiet for hours: Chainlink USDC reached 24.0 h between updates (feed log, 11–16 Dec 2026). Freshness windows are per source and per asset (D-003).
+- Blend's testnet faucet gives 5,000 BLND once per address; a second call returns a 0-op transaction.
+
+## Environment
+| Var | Purpose | Where to get it |
+|---|---|---|
+| `STELLAR_RPC_URL` | testnet Soroban RPC | Stellar docs, RPC providers |
+| `STELLAR_MAINNET_RPC_URL` | mainnet reads by simulation | Stellar docs, RPC providers |
