@@ -2,8 +2,21 @@
 
 > Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.
 
-In development on Stellar testnet. Trivet reads three separately operated oracle networks (Reflector, RedStone and Chainlink) and gives a Blend lending pool a price only when at least two are fresh and agree within a public tolerance; otherwise it gives no price, and the borrow reverts.
+Live on Stellar testnet. Trivet is one Soroban contract that a Blend v2 pool uses as its oracle through SEP-40 `lastprice`. It reads three separately operated oracle networks (Reflector, RedStone and Chainlink) and gives a price only when at least two are fresh and agree within a public tolerance; otherwise it gives no price, and the borrow reverts. Every decision is emitted as an event with all three readings.
 
-## Status
+## Pages
 
-- In development (December 2026). Contracts, the live app and proofs will be linked here as they ship.
+- [Level](https://trivet-eight.vercel.app/): Trivet's live decision for XLM, read from testnet.
+- [Replay](https://trivet-eight.vercel.app/replay): the 22 Feb 2026 oracle jump replayed on testnet; a pool priced by one feed lends 5,000 USDC against it, the pool priced by Trivet lends nothing.
+- [Record](https://trivet-eight.vercel.app/record): every decision of the last 7 days, refusals included, read back from chain events.
+
+## Proof
+
+- [README and status, with a transaction for each part](https://github.com/emmanuelist/trivet#status)
+- [Every public claim and its proof](https://github.com/emmanuelist/trivet/blob/main/docs/EVIDENCE.md)
+- [Design decisions](https://github.com/emmanuelist/trivet/blob/main/docs/DECISIONS.md)
+- Trivet contract on testnet: CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU
+
+## Limits
+
+Testnet only. Not audited. ReplayFeed is a disclosed stand-in feed used only for the replay.

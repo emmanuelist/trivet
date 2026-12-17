@@ -2,7 +2,7 @@
 
 **Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.**
 
-Live app: <https://trivet-eight.vercel.app> · Network: Stellar testnet · Status: in development (December 2026), see [Status](#status)
+Live app: <https://trivet-eight.vercel.app> · Network: Stellar testnet · Status: contract, Blend pools, recorder and three pages live on testnet, see [Status](#status)
 
 ## The problem
 
@@ -19,7 +19,7 @@ Both read from Horizon; the raw responses are saved in [`docs/evidence/`](docs/e
 
 ## How Trivet works
 
-This is the design; the contract is being built now (see [Status](#status)). Trivet is one Soroban contract that a Blend pool uses as its oracle, through the same SEP-40 `lastprice` call the pool already makes.
+Trivet is one Soroban contract that a Blend pool uses as its oracle, through the same SEP-40 `lastprice` call the pool already makes.
 
 1. For each request it reads three separately operated oracle networks on Stellar: **Reflector**, **RedStone** and **Chainlink**.
 2. It converts their different units to one scale (14, 8 and 18 decimals; timestamps in seconds or milliseconds).
@@ -37,7 +37,7 @@ The windows and tolerances come from five days of logged readings of the three t
 |---|---|---|
 | Web app: the level, server-rendered from Trivet's live testnet decision (re-read about once a minute) | live | <https://trivet-eight.vercel.app> |
 | CI: lint, typecheck, build, secret scan of the full history | green | [Actions](https://github.com/emmanuelist/trivet/actions) |
-| Trivet contract | on testnet (development instance): reads Reflector, RedStone and Chainlink, prices only when two agree within tolerance and are fresh, emits every outcome; 41 tests | [contract](https://stellar.expert/explorer/testnet/contract/CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU) · [live decision tx](https://stellar.expert/explorer/testnet/tx/b7d14036d095411139193257abcb95e8d91b247c5631b9be544623cf91c9b012) · `cargo test` |
+| Trivet contract | on testnet (development instance): reads Reflector, RedStone and Chainlink, prices only when two agree within tolerance and are fresh, emits every outcome; 41 contract tests, plus 16 for ReplayFeed, run in CI | [contract](https://stellar.expert/explorer/testnet/contract/CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU) · [live decision tx](https://stellar.expert/explorer/testnet/tx/b7d14036d095411139193257abcb95e8d91b247c5631b9be544623cf91c9b012) · `cargo test` |
 | Blend pool priced by Trivet, on testnet | active; a borrow priced by Trivet succeeded (11.4M instructions end to end) | [pool](https://stellar.expert/explorer/testnet/contract/CACB3HBYYTBGG233MDEXRUYU344CV6UA44KNINW5VRDA6O44TDJLEOY4) · [borrow tx](https://stellar.expert/explorer/testnet/tx/7d9a82a255c57bace2a9fdb8cca6af4ea3bb2e44d10502b87ed3b6d7a03cac9d) |
 | A borrow refused by Trivet, on testnet | shown on live data by the strict instance (10-minute windows): fewer than two fresh readings, no price, the borrow reverted | [failed borrow tx](https://stellar.expert/explorer/testnet/tx/34c4588b0f80dc78081668b5f9338c79fc9a995c88d613ed6daa26cdb86283c8) · [refusal event](https://stellar.expert/explorer/testnet/tx/b4ef3c48566aa7192fbed66964676264138a1fcc2886c67dc1413db73dbda7fb) |
 | Recorder: every decision written on chain, refusals included | about every 15 minutes on a Vercel schedule, for 4 assets on both deployments | [route](src/app/api/record/route.ts) · [schedule](vercel.json) · [scheduled runs](docs/evidence/recorder-schedule-2026-12-17.txt) |
@@ -58,6 +58,8 @@ pnpm dev          # http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm build
 ```
 
+Every page reads the chain with no keys set. Two actions sign transactions and need a funded testnet account in the environment (blank keys in [`.env.example`](.env.example)): the replay page's button (`REPLAY_SECRET`) and the recorder route (`RECORDER_SECRET`, called with `CRON_SECRET`). Without them, pressing the button explains that this deployment has no account to sign with, and the pages still show the live state.
+
 Contracts (Rust toolchain pinned in `contracts/rust-toolchain.toml`; Stellar CLI 30):
 
 ```bash
@@ -65,6 +67,17 @@ cd contracts
 cargo test
 stellar contract build
 ```
+
+## What's real and what isn't
+
+- **Real:** the three oracle networks' testnet contracts (Reflector, RedStone, Chainlink), read live on every decision; Trivet's contract; the Blend v2 pools, deployed by us from Blend's own unmodified testnet code; every transaction and event linked here; every value the app shows.
+- **Stand-in, disclosed:** ReplayFeed, our open-source contract that passes Reflector through and, when started, replays the four Reflector rounds of 22 Feb 2026 decoded from the mainnet ledger ([E-016](docs/EVIDENCE.md)). It is used only by the replay instances and pools, and labelled wherever it appears.
+- **Test assets:** the pools lend test USDC, BTC and ETH issued for this project on testnet, priced with the real XLM, USDC, BTC and ETH feeds.
+- **Disclosed settings:** the strict instance (every freshness window 10 minutes) and the "Chainlink out" replay instance (Chainlink's window 10 minutes) exist to show refusals on live data; their settings are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-007, D-014).
+
+## Built by
+
+[emmanuelist](https://github.com/emmanuelist), solo, for Stellar Hacks: Full Orbit (December 2026).
 
 ## Project documents
 
