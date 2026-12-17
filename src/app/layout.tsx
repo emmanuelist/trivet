@@ -10,9 +10,9 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["opsz", "wdth"],
   variable: "--font-bricolage",
-  display: "swap",
+  display: "block",
 });
-const martian = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-martian", display: "swap" });
+const martian = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-martian", display: "block" });
 
 // Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
 const host =

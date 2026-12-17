@@ -109,3 +109,9 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Waiting for the live networks to disagree (no date; it has not happened in the recorded week). The strict instance with ReplayFeed (RedStone is usually outside 10 minutes too, so it refuses as stale, not wide). A second replay feed in another slot (two stand-in feeds would make the refusal ours rather than the rule's). A Blend pool on this instance with a reverted borrow (another pool, backstop and liquidity for what E-012 already shows: Blend reverts on no price).
 **Consequences:** The window that leaves Chainlink out is a disclosed setting of this instance, labelled on the record page and in E-023; it stands for a network that has stopped publishing. The decision is real: the same rule, on the live Reflector-derived replay and live RedStone and Chainlink readings.
 
+
+## D-015 · Both typefaces load with font-display: block · 2026-12-17 · accepted
+**Context:** On first load the fonts finished about 300 ms after first paint. Until then the condensed display headline was set in next/font's fallback, which is sized for Bricolage's normal width, so it wrapped to more lines; when Bricolage arrived the headline shortened and everything below it moved up (CLS 0.235 at 768 px on the home page).
+**Decision:** `display: "block"` for Bricolage Grotesque and Martian Mono (`src/app/layout.tsx`). Both are preloaded and arrive with the stylesheet, so text is normally drawn once, in its own face.
+**Alternatives:** Fallback faces scaled to the condensed width (measured with the font delayed 2 s: wraps still differed by a line and the shift was no smaller). `display: "optional"` (no shift, but a slow first visit would keep the fallback face for the whole view). Keeping `swap` (text visible at once, and the shift on first loads).
+**Consequences:** On a slow connection, text is invisible until the fonts arrive, for at most 3 seconds, then falls back.
