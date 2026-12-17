@@ -1,0 +1,30 @@
+The recorder on its Vercel schedule (vercel.json: "record", */15 * * * *, path /api/record), production.
+
+1. `vercel schedules executions list record --since 3h --json`, read 2026-12-17 ~19:50 UTC
+
+   executionId                       invokeSource  status     firedAt (UTC)
+   schx_6PMVCSN0TJ5N118VQG5NBDFCF7   manual        succeeded  19:01:57
+   schx_2YH5N76BW20XEGVW6VQMVX4QK9   scheduled     succeeded  19:03:08
+   schx_3MVJ023NQP8MVTPF9BEM46VF66   scheduled     succeeded  19:18:08
+   schx_2ZZ9WBK657Y6NC74MV9JKXAE94   scheduled     succeeded  19:33:08
+
+   metrics: 4 invocations, 0 failed, average duration 38,624 ms
+
+2. Transactions from the recorder account GDT4FCMIYJUDNBJVAZSMVP2AFYSP7RV4WRRGCRMZIEKMN3Q6CL47VQNZ
+   (Horizon testnet), eight per run, all successful:
+
+   manual    19:01:59-19:02:34  ledgers 6,302,093-6,302,100
+   scheduled 19:03:09-19:03:44  ledgers 6,302,107-6,302,114
+   scheduled 19:18:14-19:18:49  ledgers 6,302,288-6,302,295
+   scheduled 19:33:09-19:33:44  ledgers 6,302,467-6,302,474
+
+   The 19:33 run, with each call's returned verdict (Soroban RPC getTransaction):
+
+   standard XLM  Agreed        36bddb90bf0a0408fa4be2f8a1e0b9f0035e6f13d9ef6bf0fe5e5fd878f95140
+   standard BTC  Agreed        6e9822c5a9da4f0c5d0cb588834fcc943ebd245855c4a036a1866ebf4da29dcc
+   standard ETH  Agreed        c6c5da728f8d188d4c0c8b8d57688dab0b9fb845b4d252e120930c72a1618709
+   standard USDC Agreed        72df31dbc0a60f86304725dd8d0a1e9692e3f0c5d73645fa5b4ccb91cf9a6db0
+   strict   XLM  RefusedStale  72eeea049bdac21a14fdddc252052ba2ab5d66cb22158f0bd5227a9d68b380b8
+   strict   BTC  Agreed        c5aa44cb4f3de570bd6041def7950007958bcea83062689b984442976a972457
+   strict   ETH  Agreed        c3c6bc2340224dee56b2016f056b0a124af4461b0ce7bb90c44ed3f81d81b891
+   strict   USDC RefusedStale  47885bafe95a443dc0532620ff88e8540f679e719649f0d76542bf1af1be9b63
