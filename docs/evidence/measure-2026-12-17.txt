@@ -1,0 +1,14 @@
+Measured 2026-12-17T22:09:57.629Z from https://horizon-testnet.stellar.org and https://soroban-testnet.stellar.org
+
+1. The replayed 22 Feb jump: the same borrow sent to both replay pools
+   single feed  succeeded  paid out 5,000 USDC  (ledger 6291008, tx 662c1141…)
+   Trivet       failed     paid out nothing  (ledger 6291010, tx ff8683c9…)
+
+2. Every decision in the retained events (ledgers 6,183,389–6,304,347, about 7 days)
+   deployment              decisions   priced   refused stale   refused wide   overruled (Reflector / RedStone / Chainlink)   one feed would price
+   standard                       79   100.0%        0 (0.0%)       0 (0.0%)   0 / 0 / 0                                     100.0%
+   strict                         77    16.9%      64 (83.1%)       0 (0.0%)   0 / 0 / 0                                     100.0%
+   replay                          4   100.0%        0 (0.0%)       0 (0.0%)   2 / 0 / 0                                     100.0%
+   replay, Chainlink out           2    50.0%        0 (0.0%)      1 (50.0%)   1 / 1 / 0                                     100.0%
+
+   One feed: the reading in Reflector's slot alone, priced whenever it was fresh (the 22 Feb shape).
