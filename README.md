@@ -19,7 +19,7 @@ Both read from Horizon; the raw responses are saved in [`docs/evidence/`](docs/e
 
 ## How Trivet works
 
-This is the design; the contract is being written now (see [Status](#status)). Trivet is one Soroban contract that a Blend pool uses as its oracle, through the same SEP-40 `lastprice` call the pool already makes.
+This is the design; the contract is being built now (see [Status](#status)). Trivet is one Soroban contract that a Blend pool uses as its oracle, through the same SEP-40 `lastprice` call the pool already makes.
 
 1. For each request it reads three separately operated oracle networks on Stellar: **Reflector**, **RedStone** and **Chainlink**.
 2. It converts their different units to one scale (14, 8 and 18 decimals; timestamps in seconds or milliseconds).
@@ -37,7 +37,7 @@ The windows and tolerances come from five days of logged readings of the three t
 |---|---|---|
 | Web app scaffold, server-rendered | deployed | <https://trivet-eight.vercel.app> |
 | CI: lint, typecheck, build, secret scan of the full history | green | [Actions](https://github.com/emmanuelist/trivet/actions) |
-| Trivet contract | not yet written | — |
+| Trivet contract | in progress: SEP-40 types, `decimals()`, and tested unit conversion for all three sources | [`contracts/trivet`](contracts/trivet) · `cargo test` |
 | Blend pool priced by Trivet, on testnet | not yet deployed | — |
 
 This table is updated as each part ships, with a transaction hash or a CI run for every row. Nothing here is a mockup: until a part has proof, it is listed as not done.
@@ -50,6 +50,14 @@ Requires Node 26 and pnpm 12.
 pnpm install
 pnpm dev          # http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm build
+```
+
+Contracts (Rust toolchain pinned in `contracts/rust-toolchain.toml`; Stellar CLI 30):
+
+```bash
+cd contracts
+cargo test
+stellar contract build
 ```
 
 ## Project documents

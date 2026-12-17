@@ -50,6 +50,7 @@ A borrow through Trivet is **estimated** at about 13M instructions (3% of the li
 - RedStone's per-asset feed contracts (e.g. BTC `CA4ANRUJ…`) have their code **archived on testnet**: every call needs a restore (~1.88 XLM). Use the adapter. (simulation, 2026-12-11)
 - Units differ per source: 14 dp / seconds, 8 dp / milliseconds, I256 rescaled / seconds. A test that uses one unit everywhere hides the mismatch.
 - Chainlink and RedStone on testnet update on deviation, so stable assets go quiet for hours: Chainlink USDC reached 24.0 h between updates (feed log, 11–16 Dec 2026). Freshness windows are per source and per asset (D-003).
+- soroban-sdk 30 refuses to build a contract to wasm with plain `cargo build` ("soroban-sdk requires stellar-cli v30.0.0+ to build a contract"): build with `stellar contract build`. Native `cargo test` is unaffected. (local build, 2026-12-17)
 - Blend's testnet faucet gives 5,000 BLND once per address; a second call returns a 0-op transaction.
 
 ## Environment

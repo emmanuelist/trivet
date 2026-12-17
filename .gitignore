@@ -56,3 +56,6 @@ CLAUDE.local.md
 /.impeccable/
 /.playwright-mcp/
 /check.md
+
+# Rust build output
+/contracts/target/
