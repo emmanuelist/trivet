@@ -31,6 +31,9 @@ Network limits per transaction (testnet = mainnet): 400M instructions · 40 MiB 
 | Test USDC / BTC / ETH, issuer `GDYIXV5U…7336E` | `CDEG7T3W…OAHHL` / `CCC7RC2H…7UGBC` / `CB2TRCJR…UA5W` | `stellar contract asset deploy`, 2026-12-17 |
 | Trivet strict instance (every window 10 min, D-007) | `CDUDJHCUM7JS2YAVG2QZQG7TARVFXCWIPCDKTTLVXEWDMJOPRJNX6POP` | deployed 2026-12-17 with `deploy-testnet.sh <id> strict` |
 | Our Blend v2 instance: pool (oracle = Trivet), backstop, factory, emitter, comet, test BLND | `contracts/scripts/blend-testnet.env` | deployed 2026-12-17 from Blend's testnet code hashes (E-009) |
+| ReplayFeed (disclosed stand-in, D-007, D-010) | `CBSBWVOPIPJWFICVI6CPHLSVGQSAZGEN6GRAVVEW4O6N3CCFIIFUFWCB` | deployed 2026-12-17 with `deploy-replay-testnet.sh`; passthrough equals Reflector (E-017) |
+| Trivet replay instance (D-003 config, ReplayFeed in Reflector's slot) | `CCOBZHGRO5F3KU7PATAZ4XJB5HLEYJXBWVXY2DFUYVYQNWIUNFL6425G` | deployed 2026-12-17 with `deploy-testnet.sh <id> replay <ReplayFeed>` |
+| Replay pools: single feed (oracle = ReplayFeed) / Trivet (oracle = replay instance) | `CACVPMUB…AZPE` / `CAUX5ITK…X5C7` (full ids in `blend-testnet.env`) | deployed 2026-12-17 with `deploy-pool-testnet.sh` |
 Blend's testnet comet factory `CDX2TKEL…T4JY`: `new_c_pool(salt, controller, tokens, weights, balances, swap_fee)`; Blend's own comet uses 80/20 weights and a 0.3% fee (`30000`). Source of hashes and factory: blend-capital/blend-utils `testnet.contracts.json` (read 2026-12-17).
 Reflector's testnet feed takes `Other("XLM")`, `Other("BTC")`, `Other("ETH")`, `Other("USDC")` (simulated 2026-12-17).
 
@@ -69,6 +72,9 @@ Measured 2026-12-17 (E-011): 2.8% of the instruction limit.
 - A Blend pool's oracle is fixed at deployment: `update_pool` takes no oracle. Each oracle needs its own pool, and each pool its own backstop deposit to activate.
 - Soroban drops the contract events of a failed transaction, so a refusal inside a reverted borrow leaves no event: Trivet's `record` exists for this (D-006).
 - soroban-sdk 30: `Vec::get` panics if an element has the wrong type; use `try_get` on anything a source returned. A generated `try_x` returns `Result<Result<T, ConversionError>, Result<E, InvokeError>>`: only `Ok(Ok(_))` is a reading. `#[contracttype(export = ...)]` is removed; the spec is pruned automatically. Host 30 places no restriction on event topic types. (crate source, 2026-12-17)
+- Mainnet history past about 7 days is not on public RPC, and Horizon no longer returns transaction meta. The AWS Open Data copy of Stellar's ledgers (`aws-public-blockchain`, `v1.1/stellar/ledgers/pubnet/`, one zstd `LedgerCloseMetaBatch` per ledger, 64,000 per folder, names from `0xFFFFFFFF - ledger` in hex) keeps full meta with diagnostic events: `scripts/ledger-events.mjs`. (2026-12-17)
+- `@stellar/stellar-sdk` 17.5 decodes XDR to class instances that serialise through `toJSON` (symbols as strings, bytes as hex); `fromXDR` is deprecated for `fromXdr`. An auth entry's `rootInvocation.function.contractFn.args` can be edited before `rpc.assembleTransaction`. (2026-12-17)
+- Blend pool error 1205 is `InvalidHf`: the health factor after the request is too low (`stellar contract info interface`). (2026-12-17)
 - Blend's testnet faucet gives 5,000 BLND once per address; a second call returns a 0-op transaction.
 - The app reads Trivet by simulating `record(asset)` with `@stellar/stellar-sdk` 17.5.0 (`rpc.Server.simulateTransaction`). The source account may be a random keypair that does not exist on chain, with sequence 0: simulation needs no signature and no funded account. `scValToNative` returns enum variants as one-element arrays (`["Agreed"]`) and `i128`/`u64` as `bigint`. About 1.4 s per read from the public testnet RPC. (local run, 2026-12-17)
 

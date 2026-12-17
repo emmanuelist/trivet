@@ -15,8 +15,8 @@ use soroban_sdk::{
     contract, contractimpl, vec, Address, BytesN, Env, Event as _, String, Symbol, Vec, I256, U256,
 };
 
-const NOW: u64 = 1_797_462_559;
-const MODE_OK: u32 = 0;
+pub(crate) const NOW: u64 = 1_797_462_559;
+pub(crate) const MODE_OK: u32 = 0;
 const MODE_NONE: u32 = 1; // Reflector: None · RedStone: empty list
 const MODE_REVERT: u32 = 2;
 const MODE_TWO: u32 = 3; // RedStone: two entries for one feed
@@ -141,7 +141,7 @@ struct World<'a> {
     cl: MockChainlinkClient<'a>,
 }
 
-fn xlm_feed(env: &Env, token: &Asset) -> Feed {
+pub(crate) fn xlm_feed(env: &Env, token: &Asset) -> Feed {
     Feed {
         asset: token.clone(),
         reflector: Asset::Other(Symbol::new(env, "XLM")),

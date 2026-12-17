@@ -1,0 +1,17 @@
+[package]
+name = "replay-feed"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+description = "A disclosed stand-in price feed for Stellar testnet: passes Reflector through, and on request replays a recorded price jump on one asset."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

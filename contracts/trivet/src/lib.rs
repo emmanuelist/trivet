@@ -270,3 +270,5 @@ mod test;
 mod test_aggregate;
 #[cfg(test)]
 mod test_contract;
+#[cfg(test)]
+mod test_replay;
