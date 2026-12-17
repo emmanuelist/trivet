@@ -56,8 +56,6 @@ pnpm lint && pnpm typecheck && pnpm build
 
 | File | What it holds |
 |---|---|
-| [`docs/STATE.md`](docs/STATE.md) | What works today and how it was checked |
-| [`docs/PLAN.md`](docs/PLAN.md) | Milestones and their exit criteria |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Design decisions, with the alternatives rejected |
 | [`docs/CONTEXT.md`](docs/CONTEXT.md) | Verified interfaces of every contract Trivet calls |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | Every public claim and the proof behind it |

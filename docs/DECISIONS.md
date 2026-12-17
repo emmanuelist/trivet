@@ -20,7 +20,7 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** Windows (about 1.25× the oldest age observed, capped at Blend's 24 h): Reflector 15 min for all assets; RedStone XLM 5 h, BTC 5 h, ETH 8 h, USDC 15 h; Chainlink XLM 6 h, BTC 8 h, ETH 8 h, USDC 24 h. Tolerance from the median: ±0.5% for XLM, ETH and BTC; ±0.25% for USDC.
 **Alternatives:** ±0.25% for every asset overruled 20–28% of honest volatile readings. One 6 h window for all deviation-based feeds lost USDC prices on about 11% of reads.
 **Consequences:** With these values every logged read with network data produced a price, and about 1% of volatile readings were overruled. The log has gaps (the logging machine slept), so the observed ages are a lower bound; the windows are re-checked against live data before deploy, and are immutable after it.
-**Evidence:** the feed log and its analysis script are to be published in docs/evidence/ in M1.
+**Evidence:** the feed log and its analysis script are to be published in docs/evidence/ with the contract.
 
 ## D-004 · Stack: Next.js 16 server-rendered app, Soroban contracts on soroban-sdk 30 · 2026-12-17 · accepted
 **Context:** Every route has to show the last real on-chain state in its first HTML, with no wallet needed to read.

@@ -2,7 +2,7 @@
 
 Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.
 
-This file is for anyone working on the code, human or AI agent. Start with [`docs/STATE.md`](docs/STATE.md): it says what works today, how that was checked, and what comes next.
+This file is for anyone working on the code, human or AI agent. Start with the Status table in [`README.md`](README.md#status): it says what works today, with the proof for each part.
 
 ## Layout
 
@@ -10,7 +10,7 @@ This file is for anyone working on the code, human or AI agent. Start with [`doc
 contracts/   Soroban contracts (Rust workspace): the Trivet oracle, and ReplayFeed, a disclosed
              stand-in feed used only to replay a recorded price move on testnet
 src/         Next.js app: every page server-rendered from on-chain reads
-docs/        STATE, PLAN, DECISIONS, CONTEXT, EVIDENCE (and raw captures in docs/evidence/)
+docs/        DECISIONS, CONTEXT, EVIDENCE (and raw captures in docs/evidence/)
 ```
 
 ## Commands
@@ -66,9 +66,9 @@ Looked up on 2026-12-17. Re-check at the source before any upgrade.
 
 ## Working on the code
 
-- Read `docs/STATE.md`, the current milestone in `docs/PLAN.md`, and the latest entries in `docs/DECISIONS.md` before starting.
+- Read the README's Status table and the latest entries in `docs/DECISIONS.md` before starting.
 - One change at a time: a small commit to `main` that passes every check above.
-- When a piece of work is done: add its proof to `docs/EVIDENCE.md`, record any decision, add newly verified interface facts to `docs/CONTEXT.md`, tick the item in `docs/PLAN.md`, and rewrite `docs/STATE.md`. Nothing goes into STATE that was not checked in that session; anything unchecked is written `unverified`.
+- When a piece of work is done: add its proof to `docs/EVIDENCE.md`, record any decision, add newly verified interface facts to `docs/CONTEXT.md`, and update the README's Status table. Nothing is marked done that was not checked; anything unchecked is written `unverified`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
