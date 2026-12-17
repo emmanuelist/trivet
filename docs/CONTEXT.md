@@ -76,4 +76,5 @@ Measured 2026-12-17 (E-011): 2.8% of the instruction limit.
 | Var | Purpose | Where to get it |
 |---|---|---|
 | `STELLAR_RPC_URL` | testnet Soroban RPC for the app's reads; optional, the public SDF endpoint is the default | Stellar docs, RPC providers |
+| `RECORDER_SECRET` | testnet secret key of the recorder account `GDT4FCMIYJUDNBJVAZSMVP2AFYSP7RV4WRRGCRMZIEKMN3Q6CL47VQNZ` (a GitHub Actions secret; never in the repo) | `stellar keys generate --fund`, then `gh secret set` |
 | `STELLAR_MAINNET_RPC_URL` | mainnet reads by simulation | Stellar docs, RPC providers |

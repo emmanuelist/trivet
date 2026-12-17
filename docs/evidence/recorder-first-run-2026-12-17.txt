@@ -1,0 +1,10 @@
+# node scripts/record.mjs, run locally 2026-12-17 ~03:15 UTC from recorder account
+# GDT4FCMIYJUDNBJVAZSMVP2AFYSP7RV4WRRGCRMZIEKMN3Q6CL47VQNZ (Stellar testnet). Output verbatim.
+standard XLM: Agreed at ledger 6290743, tx 1bbf4567f42dd89a21de9c35b65fa354c451ef284def66a9cc84752f3603c4b4
+standard BTC: Agreed at ledger 6290744, tx be51bb0f58fd1218d98edb921cea32e058e01090102f7b3c9207b6f430ac1af5
+standard ETH: Agreed at ledger 6290745, tx 2deb4596ba19c9753c1a877c2c6e92f2f32c599759158ab0dfe137c036d67a4b
+standard USDC: Agreed at ledger 6290746, tx 6e402addc4de4ea0ce662be26977272ea54c17898e3c77636a5f8564f27471ba
+strict XLM: RefusedStale at ledger 6290747, tx 9670d5f511e491a284f05e56d8177bd2bb06ab9219a3daac17efb983fb885c65
+strict BTC: RefusedStale at ledger 6290748, tx 55e91785e7110f00afc3a4c12f0e76e9cc0e062b7bda8779bd5340820867b5c9
+strict ETH: Agreed at ledger 6290749, tx fc5bc68edd94ec77439b655634ca16ce44b725d7d968e67ce836faa98a8ee12e
+strict USDC: RefusedStale at ledger 6290750, tx d0daf0cbc2cd0ef9f2e9e979e944523b7db6b99d8568eab123d466452b847670

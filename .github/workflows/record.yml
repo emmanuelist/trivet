@@ -1,0 +1,32 @@
+name: record
+
+# Writes Trivet's decision for every asset on both testnet deployments to the chain as a Level
+# event, refusals included (scripts/record.mjs; docs/DECISIONS.md D-006). GitHub may start
+# scheduled runs late, so the cadence is "about every 10 minutes".
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: record # one sequence number, one run at a time
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/record.mjs
+        env:
+          RECORDER_SECRET: ${{ secrets.RECORDER_SECRET }}

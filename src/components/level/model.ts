@@ -1,5 +1,5 @@
-// The level's geometry and words, derived only from Trivet's own outcome. Every variant of the
-// level draws from this, so the states mean the same thing on every surface.
+// The level's geometry and words, derived only from Trivet's own outcome. Every surface that draws the
+// level uses this, so the states mean the same thing everywhere.
 
 import type { Leg, LegStatus, LevelRead, Verdict } from "@/lib/trivet";
 import { NETWORK_NAME } from "@/lib/trivet";
