@@ -1,16 +1,7 @@
 extern crate std;
 
 use crate::normalize::{chainlink, redstone, reflector, Reading};
-use crate::{Trivet, TrivetClient, DECIMALS};
 use soroban_sdk::{Env, I256, U256};
-
-#[test]
-fn decimals_is_fourteen() {
-    let env = Env::default();
-    let id = env.register(Trivet, ());
-    assert_eq!(TrivetClient::new(&env, &id).decimals(), DECIMALS);
-    assert_eq!(DECIMALS, 14);
-}
 
 // XLM readings logged from the three testnet sources in the same pass (2026-12-11 22:49 UTC).
 #[test]

@@ -37,7 +37,7 @@ The windows and tolerances come from five days of logged readings of the three t
 |---|---|---|
 | Web app scaffold, server-rendered | deployed | <https://trivet-eight.vercel.app> |
 | CI: lint, typecheck, build, secret scan of the full history | green | [Actions](https://github.com/emmanuelist/trivet/actions) |
-| Trivet contract | in progress: SEP-40 types, `decimals()`, and tested unit conversion for all three sources | [`contracts/trivet`](contracts/trivet) · `cargo test` |
+| Trivet contract | on testnet (development instance): reads Reflector, RedStone and Chainlink, prices only when two agree within tolerance and are fresh, emits every outcome; 40 tests | [contract](https://stellar.expert/explorer/testnet/contract/CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU) · [live decision tx](https://stellar.expert/explorer/testnet/tx/b7d14036d095411139193257abcb95e8d91b247c5631b9be544623cf91c9b012) · `cargo test` |
 | Blend pool priced by Trivet, on testnet | not yet deployed | — |
 
 This table is updated as each part ships, with a transaction hash or a CI run for every row. Nothing here is a mockup: until a part has proof, it is listed as not done.

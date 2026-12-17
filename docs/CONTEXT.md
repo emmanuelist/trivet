@@ -23,6 +23,14 @@ Network limits per transaction (testnet = mainnet): 400M instructions · 40 MiB 
 | RedStone multi-feed adapter | `CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3` | `read_price_data(feed_ids: Vec<String>) -> Result<Vec<PriceData{package_timestamp: u64, price: U256, write_timestamp: u64}>>`; feeds "XLM", "USDC", "ETH", "BTC"; **8 decimals, timestamps in milliseconds** | on-chain spec + simulated reads, 2026-12-11 |
 | Chainlink Data Feeds proxy (DataFeedsProxy 1.0.0) | `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4` | `latest_round(data_id: BytesN<32>, decimals: u32) -> Result<Round{answer: I256, round_id: u64, timestamp: u64}, ProxyReadError>`; `decimals` rescales `answer` (pass 18); data_ids zero-padded to 32 bytes: XLM `017be2f55a000332`, BTC `01a0b4d920000332`, ETH `01d585327c000332`, USDC `01a80ff216000332`; **timestamp in seconds**; errors NoDataPresent 50, InvalidDecimals 51, RoundsToZero 52 | on-chain spec + simulated reads, 2026-12-11 |
 
+## Our contracts and assets (testnet)
+| Name | Address | Verified how |
+|---|---|---|
+| Trivet (development instance, D-006 rule, D-003 config) | `CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU` | deployed 2026-12-17 (E-006); live `record` and `lastprice` (E-007) |
+| XLM (native asset contract) | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | `stellar contract id asset --asset native` |
+| Test USDC / BTC / ETH, issuer `GDYIXV5U…7336E` | `CDEG7T3W…OAHHL` / `CCC7RC2H…7UGBC` / `CB2TRCJR…UA5W` | `stellar contract asset deploy`, 2026-12-17 |
+Reflector's testnet feed takes `Other("XLM")`, `Other("BTC")`, `Other("ETH")`, `Other("USDC")` (simulated 2026-12-17).
+
 ## Contracts we read (mainnet, by simulation)
 | Name | Address | Note |
 |---|---|---|
@@ -44,13 +52,17 @@ Source: blend-contracts-v2 @0bf9b74, `pool/src/pool/pool.rs:102-130`, `status.rs
 | RedStone `read_price_data(["XLM"])` | 667,398 | 3 / 0 |
 | Chainlink `latest_round(XLM, 18)` | 1,960,790 | 6 / 0 |
 | Blend `submit` borrow (2 positions, test oracle) | 4,029,627 | 14 / 4 |
-A borrow through Trivet is **estimated** at about 13M instructions (3% of the limit); unverified until measured end to end (M1).
+| Trivet `lastprice(XLM)` (three source calls) | 4,304,380 | 13 / 0 |
+| Trivet `record(XLM)` | 4,441,622 | 13 / 0 |
+A borrow through Trivet is **estimated** at about 13M instructions (Blend submit plus one Trivet read per reserve, 3% of the limit); unverified until measured end to end (M1).
 
 ## Traps
 - RedStone's per-asset feed contracts (e.g. BTC `CA4ANRUJ…`) have their code **archived on testnet**: every call needs a restore (~1.88 XLM). Use the adapter. (simulation, 2026-12-11)
 - Units differ per source: 14 dp / seconds, 8 dp / milliseconds, I256 rescaled / seconds. A test that uses one unit everywhere hides the mismatch.
 - Chainlink and RedStone on testnet update on deviation, so stable assets go quiet for hours: Chainlink USDC reached 24.0 h between updates (feed log, 11–16 Dec 2026). Freshness windows are per source and per asset (D-003).
 - soroban-sdk 30 refuses to build a contract to wasm with plain `cargo build` ("soroban-sdk requires stellar-cli v30.0.0+ to build a contract"): build with `stellar contract build`. Native `cargo test` is unaffected. (local build, 2026-12-17)
+- Soroban drops the contract events of a failed transaction, so a refusal inside a reverted borrow leaves no event: Trivet's `record` exists for this (D-006).
+- soroban-sdk 30: `Vec::get` panics if an element has the wrong type; use `try_get` on anything a source returned. A generated `try_x` returns `Result<Result<T, ConversionError>, Result<E, InvokeError>>`: only `Ok(Ok(_))` is a reading. `#[contracttype(export = ...)]` is removed; the spec is pruned automatically. Host 30 places no restriction on event topic types. (crate source, 2026-12-17)
 - Blend's testnet faucet gives 5,000 BLND once per address; a second call returns a 0-op transaction.
 
 ## Environment
