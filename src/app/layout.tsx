@@ -1,6 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Martian_Mono } from "next/font/google";
 import site from "@/lib/site.json";
 import "./globals.css";
+
+// Direction "Extrusion" (docs/DECISIONS.md D-005). Both OFL-1.1, self-hosted at build time by next/font.
+// The width axis carries the voice: condensed for display, normal for text and data.
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz", "wdth"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const martian = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-martian", display: "swap" });
 
 // Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
 const host =
@@ -19,7 +30,7 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${bricolage.variable} ${martian.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );
