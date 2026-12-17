@@ -45,3 +45,13 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
       - run: stellar contract build
+      # The Lab runs the contract's rule (trivet/src/aggregate.rs) compiled to wasm. Its checks run
+      # here, and a fresh build must match the committed public/lab/trivet-rule.wasm byte for byte.
+      - name: Lab rule (fmt, clippy, tests)
+        working-directory: contracts/lab
+        run: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+      - name: Lab rule matches the committed wasm
+        run: |
+          cp ../public/lab/trivet-rule.wasm /tmp/committed.wasm
+          lab/build.sh
+          cmp /tmp/committed.wasm ../public/lab/trivet-rule.wasm

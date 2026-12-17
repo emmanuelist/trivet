@@ -67,7 +67,16 @@ function Leg({ leg, foot }: { leg: LegView; foot: number }) {
   );
 }
 
-export function LevelElevation({ read, afterPrice }: { read: Read; afterPrice?: React.ReactNode }) {
+/** `footer` replaces the provenance line: the Lab passes its "simulated" line, since its reads have no ledger. */
+export function LevelElevation({
+  read,
+  afterPrice,
+  footer,
+}: {
+  read: Read;
+  afterPrice?: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
   const v = view(read);
   const mark = INNER / SPAN;
   return (
@@ -161,7 +170,7 @@ export function LevelElevation({ read, afterPrice }: { read: Read; afterPrice?: 
         ))}
       </div>
       <div className="mt-6">
-        <Provenance read={read} />
+        {footer ?? <Provenance read={read} />}
       </div>
     </section>
   );

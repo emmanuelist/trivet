@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["trivet", "replay-feed"]
+exclude = ["lab"]
 
 [workspace.dependencies]
 soroban-sdk = "=30.0.0"

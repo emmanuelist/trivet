@@ -16,6 +16,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { cacheLife } from "next/cache";
 import net from "./network.json";
+import { deviationBps, FRESH, median } from "./legs";
 
 export * from "./trivet-types";
 import { NETWORKS, type AssetCode, type Leg, type LegStatus, type LevelRead, type Network, type Verdict } from "./trivet-types";
@@ -56,19 +57,6 @@ export async function simulate(contractId: string, method: string, ...args: xdr.
   return { value: scValToNative(sim.result.retval) as unknown, ledger: sim.latestLedger };
 }
 
-function median(values: bigint[]): bigint | null {
-  const v = [...values].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  if (v.length === 2) return (v[0] + v[1]) / 2n; // floor for positive values, as the contract
-  if (v.length === 3) return v[1];
-  return null;
-}
-
-const FRESH: LegStatus[] = ["Agrees", "Overruled", "Alone"];
-
-/** Basis points with two decimals, computed in integers before the final division. */
-function deviationBps(price: bigint, ref: bigint): number {
-  return Number(((price - ref) * 1_000_000n) / ref) / 100;
-}
 
 export async function readFeeds(contractId: string): Promise<RawFeed[]> {
   "use cache";

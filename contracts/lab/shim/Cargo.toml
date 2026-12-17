@@ -1,0 +1,9 @@
+[package]
+name = "trivet-lab-shim"
+version = "0.1.0"
+edition = "2021"
+description = "Stands in for soroban-sdk's #[contracttype] when aggregate.rs is compiled for the browser: returns the item unchanged."
+publish = false
+
+[lib]
+proc-macro = true

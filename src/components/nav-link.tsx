@@ -12,7 +12,7 @@ export function NavLink({ href, section, children }: { href: string; section?: s
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className="flex min-h-11 items-center border-l border-divider px-3 font-mono text-small uppercase wdth-data text-text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] sm:px-5"
+      className="flex min-h-11 items-center border-l border-divider px-3 font-mono text-small uppercase wdth-data text-text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] max-[359px]:px-2 sm:px-5"
     >
       {children}
     </Link>

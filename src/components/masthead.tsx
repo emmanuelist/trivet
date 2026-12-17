@@ -14,10 +14,11 @@ export function Masthead() {
         >
           <Mark className="size-6 shrink-0" />
           {/* Under 360 px the mark alone stands for the name; screen readers still hear it. */}
-          <span className="max-[359px]:sr-only">Trivet</span>
+          <span className="max-[419px]:sr-only">Trivet</span>
         </Link>
         <NavLink href="/" section="/level/">Level</NavLink>
         <NavLink href="/replay">Replay</NavLink>
+        <NavLink href="/lab">Lab</NavLink>
         <NavLink href="/record">Record</NavLink>
         <p className="ml-auto hidden items-center border-l border-divider pl-3 font-mono text-label uppercase wdth-data text-text-muted sm:flex sm:pl-5">
           {net.network}

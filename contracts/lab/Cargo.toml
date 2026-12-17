@@ -1,0 +1,29 @@
+[package]
+name = "trivet-lab"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+description = "Trivet's aggregation rule (trivet/src/aggregate.rs, included unchanged) compiled for the browser, for the Lab page."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+# Renamed so `use soroban_sdk::contracttype` in aggregate.rs resolves to the shim.
+soroban_sdk = { package = "trivet-lab-shim", path = "shim" }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+panic = "abort"
+codegen-units = 1
+lto = true
+
+# Not a member of the contracts workspace: it is not a contract, and `stellar contract build`
+# must not pick it up.
+[workspace]
+members = ["shim"]

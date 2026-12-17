@@ -1,0 +1,3 @@
+[build]
+# Keep build output in contracts/target/, which is already ignored.
+target-dir = "../target/lab"
