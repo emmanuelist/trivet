@@ -1,78 +1,74 @@
-# Trivet: build rules and pinned context
+# Trivet: engineering guide
 
 Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.
 
-**Read `docs/STATE.md` first.** It is the current truth: what works, what is deployed, what is next.
+This file is for anyone working on the code, human or AI agent. Start with [`docs/STATE.md`](docs/STATE.md): it says what works today, how that was checked, and what comes next.
 
-## Repo layout
+## Layout
 
+```text
+contracts/   Soroban contracts (Rust workspace): the Trivet oracle, and ReplayFeed, a disclosed
+             stand-in feed used only to replay a recorded price move on testnet
+src/         Next.js app: every page server-rendered from on-chain reads
+docs/        STATE, PLAN, DECISIONS, CONTEXT, EVIDENCE (and raw captures in docs/evidence/)
 ```
-contracts/      Soroban contracts (Rust workspace): the Trivet oracle, the disclosed ReplayFeed stand-in
-src/            Next.js app: every route server-rendered from real reads
-docs/           STATE, PLAN, DECISIONS, EVIDENCE, CONTEXT
-internal/       local notes and research, gitignored, never committed
-```
 
-One command per job from the root: `pnpm dev` · `pnpm lint` · `pnpm typecheck` · `pnpm build` · `cargo test` (in `contracts/`).
+## Commands
 
-## Pinned versions
-
-Looked up on 2026-12-17, never from memory. Re-check before any upgrade.
-
-| | Pinned |
+| Job | Command |
 |---|---|
-| Node | 26 (current LTS line; `engines` >=26) · pnpm 12.29.0 |
-| Next.js / React | 16.5.2 / 19.3.1 |
-| TypeScript | 6.0.3. **7.x must not appear**: eslint-config-next and typescript-eslint accept only `<6.1.0` |
-| ESLint | 9.39.5. **10.x must not appear** until eslint-plugin-import, -react and -jsx-a11y accept it |
-| Rust / target | rustc 1.100.1 (soroban-sdk needs >=1.91) · `wasm32v1-none` |
-| soroban-sdk | 30.0.0. The `sep-40-oracle` crate needs SDK ^25, so it must not appear: SEP-40 types are defined locally |
-| Stellar CLI | 30.0.1 installed (30.1.0 published; upgrade only on purpose) |
-| @stellar/stellar-sdk | 17.5.0 (when the app first needs it) |
+| Run the app | `pnpm dev` |
+| Check the app | `pnpm lint` (zero warnings) · `pnpm typecheck` · `pnpm build` |
+| Check the contracts | in `contracts/`: `cargo fmt --check` · `cargo clippy --all-targets -- -D warnings` · `cargo test` · `stellar contract build` |
 
-## Rules
+All of these pass before any change lands on `main`; CI runs the same on every push.
 
-1. **No mocks, no fake data, no demo mode.** Every rendered value comes from a real source: the chain (testnet contracts, mainnet reads by simulation) or our own indexer of on-chain events. Two disclosed exceptions, labelled on screen wherever they appear: `ReplayFeed`, an open-source stand-in feed that replays the recorded 22 Feb 2026 price move on testnet; and the Lab, which runs Trivet's real aggregation logic on scenario inputs under a "Simulated, on purpose" banner.
-2. **Verify every SDK and contract call before writing it:** the installed crate source, the contract's on-chain interface (`stellar contract info interface`), the installed `.d.ts` types. If a call cannot be verified, stop and say so.
-3. **Phase-gated.** Build the current phase only, then stop for confirmation. Phases are in `docs/PLAN.md`; the current one is in `docs/STATE.md`.
-4. **Tests cover failure paths:** stale, wide, silent, malformed and reverting sources, unit mismatches, and the refusal reaching Blend as a reverted borrow. The core claim has tests that fail if it stops being true.
-5. **Nothing private is ever committed.** The repo is public, so files, commit messages and branch names are written for the public from the first commit (conventional prefixes: `feat:`, `fix:`, `test:`, `docs:`, `chore:`). Secrets live in env vars only, with blank keys in `.env.example`; notes live in the gitignored `internal/`. Stage files by name and read `git status` before every commit. The `.githooks/pre-commit` guard blocks private paths and secrets; never bypass it.
-6. **Never cut scope silently.** Cuts are the owner's decision, presented on technical merit and recorded in `docs/DECISIONS.md`.
-7. **Complete, not just working.** Every button does something real or isn't there. No TODO stubs, placeholder text or "coming soon" paths on any public route. Every failure has a message and a way out. A clean clone runs from the README alone.
-8. **Verify, never assume.** Facts, APIs, data shapes and versions are checked at their source; UI is rendered and measured before it is called done. Anything not yet checked is marked `unknown` and not built on.
+## Pinned toolchain
+
+Looked up on 2026-12-17. Re-check at the source before any upgrade.
+
+| | Version | Note |
+|---|---|---|
+| Node / pnpm | 26 / 12.29.0 | |
+| Next.js / React | 16.5.2 / 19.3.1 | |
+| TypeScript | 6.0.3 | 7.x is excluded: eslint-config-next and typescript-eslint accept only `<6.1.0` |
+| ESLint | 9.39.5 | 10.x is excluded until eslint-plugin-import, -react and -jsx-a11y accept it |
+| Rust / target | 1.100.1 / `wasm32v1-none` | soroban-sdk 30 needs Rust 1.91 or newer |
+| soroban-sdk | 30.0.0 | The `sep-40-oracle` crate needs SDK ^25, so SEP-40 types are defined locally |
+| Stellar CLI | 30.0.1 | |
+| @stellar/stellar-sdk | 17.5.0 | |
+
+## Engineering rules
+
+1. **Real data only.** Every value the app shows comes from the chain (testnet contracts, or mainnet read by simulation) or from our indexer of on-chain events. Two exceptions exist, and both are labelled wherever they appear: `ReplayFeed`, an open-source stand-in feed that replays the recorded 22 Feb 2026 price move on testnet; and the Lab, which runs Trivet's real aggregation logic on scenario inputs under a "Simulated" banner.
+2. **Check every external call before writing it** against its source: the crate source, the contract's on-chain interface (`stellar contract info interface`), or the installed type definitions. Verified interfaces are recorded in [`docs/CONTEXT.md`](docs/CONTEXT.md).
+3. **Test the failure paths:** stale, disagreeing, silent, malformed and reverting sources; unit mismatches; and a refusal reaching Blend as a reverted borrow. The core claim has tests that fail if it stops being true.
+4. **Finish what is visible.** Every control does something real or is not there. No placeholder text, TODO stubs or "coming soon" pages. Every failure shows a message and a way forward. A clean clone runs from the README alone.
+5. **Record decisions.** Choices of design, scope or dependency are appended to [`docs/DECISIONS.md`](docs/DECISIONS.md) with the alternatives considered. Entries are never edited, only superseded.
+6. **Claims need proof.** A sentence about what Trivet does reaches the README or the app only when [`docs/EVIDENCE.md`](docs/EVIDENCE.md) holds a verified proof for it: a transaction, a CI run, or a command with its output.
+7. **The repository is public.** Commit messages use conventional prefixes (`feat:`, `fix:`, `test:`, `docs:`, `chore:`) and say what changed and why. Secrets live in environment variables, with blank keys in `.env.example`. Stage files by name. The `.githooks/pre-commit` hook (enable it with `git config core.hooksPath .githooks`) rejects secrets and local-only paths.
 
 ## Contract rules
 
-- **Fixed-point only.** Prices are integers end to end; never a float on-chain. Each source is normalised to one decimal scale: Reflector 14 dp, seconds; RedStone adapter 8 dp, U256, **milliseconds**; Chainlink I256 at the requested decimals, seconds. Every conversion is checked (no silent overflow or truncation) and tested.
-- **Every source is called with `try_`.** A source that errors, returns nothing or is past its freshness window counts as absent; it never aborts the call.
-- **Immutable configuration.** Sources, per-asset freshness windows and tolerances are set at construction and cannot change. No admin key. A new configuration is a new contract with a new address.
-- **SEP-40 surface as Blend calls it:** `decimals()` and `lastprice(Asset::Stellar(token)) -> Option<PriceData>`. Returning `None` is the refusal; Blend reverts the action.
-- **Every price and every refusal emits an event** carrying the three readings, so the record is rebuilt from the chain alone.
-- **The resource budget is measured, not estimated:** a borrow through a Trivet-priced pool is simulated end to end before a phase closes.
+- **Integers only.** Prices are fixed-point integers end to end. Each source is normalised to one scale: Reflector 14 decimals, seconds; RedStone adapter 8 decimals, `U256`, **milliseconds**; Chainlink `I256` at the requested decimals, seconds. Every conversion is checked for overflow and truncation, and tested.
+- **Sources fail soft.** Each source is called with its generated `try_` method. A source that errors, returns nothing or is past its freshness window counts as absent; it never aborts the call.
+- **Configuration is immutable.** Sources, per-asset freshness windows and tolerances are set at construction. No admin key, no upgrade path.
+- **SEP-40, as Blend calls it:** `decimals()` and `lastprice(Asset::Stellar(token)) -> Option<PriceData>`. `None` is the refusal.
+- **Every outcome is an event.** Each price and each refusal emits the three readings, so the full record can be rebuilt from the chain.
+- **Resource use is measured.** A borrow through a Trivet-priced pool is simulated end to end on testnet, and the instruction count recorded.
 
-## Gate before any phase closes
+## Interface rules
 
-`pnpm lint` (zero warnings) · `pnpm typecheck` · `pnpm build` · in `contracts/`: `cargo fmt --check` · `cargo clippy --all-targets -- -D warnings` · `cargo test` · `stellar contract build`. CI runs the same on every push.
+- Mobile-first: designed at 375 px, checked at 375 and 1440 px before a change lands.
+- Sizes and colours come from the tokens in `src/app/globals.css`. Type sizes use `clamp()` with rem bounds.
+- Accessibility target: WCAG 2.2 AA, with AAA contrast for text. Keyboard and screen-reader paths work on every page.
+- Every animation respects `prefers-reduced-motion`.
 
-## Where things live
-| Concern | File |
-|---|---|
-| Current truth: what works, what's deployed, what's next | docs/STATE.md (read it first) |
-| Time left and current phase | the clock line printed at session start (local hook) |
-| Milestones, the build window, work items | docs/PLAN.md |
-| Why we chose what we chose | docs/DECISIONS.md (append-only) |
-| Proof that things work, and every public claim it backs | docs/EVIDENCE.md (raw captures in docs/evidence/) |
-| Verified facts about dependencies, and traps | docs/CONTEXT.md. Read it before touching any integration. |
-| Notes and research | internal/ (gitignored) |
+## Working on the code
 
-## Operating protocol
-- **Start:** read docs/STATE.md and the clock line, then the open work items for the current milestone and the last 3 entries of docs/DECISIONS.md. Say the next action back before starting.
-- **Work:** one item at a time: a small commit to `main` that passes the gate, with the evidence in the message.
-- **Parallel agents** only on independent items with their own acceptance criteria, each in its own git worktree, merged only when its gate is green. Never two agents on the demo path at once.
-- **Before publishing** a post, README change or video: every factual sentence in it has a `verified` row in the claims table in docs/EVIDENCE.md, re-checked against live state that day.
-- **Finish:** append EVIDENCE and DECISIONS, update CONTEXT and the claims table, tick work items with evidence, rewrite docs/STATE.md, commit.
-- **Truth rule:** never write a claim into STATE, README, an issue or a PR that wasn't verified this session. Write "unverified" instead.
-- **Decisions:** never relitigate an accepted decision without new evidence; supersede it with a new entry.
+- Read `docs/STATE.md`, the current milestone in `docs/PLAN.md`, and the latest entries in `docs/DECISIONS.md` before starting.
+- One change at a time: a small commit to `main` that passes every check above.
+- When a piece of work is done: add its proof to `docs/EVIDENCE.md`, record any decision, add newly verified interface facts to `docs/CONTEXT.md`, tick the item in `docs/PLAN.md`, and rewrite `docs/STATE.md`. Nothing goes into STATE that was not checked in that session; anything unchecked is written `unverified`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -91,7 +87,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-## Design rules
-
-Read `internal/DESIGN-RULES.md` (local, not published) before any UI work. It's the authority for layout, type, spacing, colour, touch and states: skills and tools, impeccable included, work inside it, and it wins any conflict. Build mobile-first at 375 px, with sizes and colours from the tokens in `src/app/globals.css`, and screenshot 375 and 1440 before committing a UI change.

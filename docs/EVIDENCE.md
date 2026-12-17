@@ -5,7 +5,8 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
 | C-1 | Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't. | site h1, repo description, README subtitle | none yet | unverified | — |
-| C-2 | On 22 Feb 2026 a Blend v2 pool (YieldBlox) lost about $10.86M after one asset's price was pushed about 100× and its single price source passed it through (mainnet txs `ae721cac…31ff`, `3e81a3f7…4657`). | not yet published | needs a durable Horizon capture in docs/evidence/ | unverified | — |
+| C-2 | On 22 Feb 2026 the pool contract `CCCCIQSD…YOGYFS` paid 1,000,196.70 USDC and 61,249,278.31 XLM to one account in two transactions, two minutes apart. | README "The problem" | E-003 | verified | 2026-12-17 |
+| C-2a | The price was pushed about 100× on the Stellar DEX and the pool's only price source passed it through. | README "The problem" | Script3 post-mortem and Halborn write-up (secondary); the oracle values in the attack transaction are not yet decoded by us | qualified: cite the sources until we decode the transaction ourselves | 2026-12-17 |
 | C-3 | About $98.7M in Blend's two largest listed pools is priced through an adapter with one oracle source. | not yet published | needs a re-read and capture (`blend-pools` script) | unverified | — |
 
 ## Proofs
@@ -13,3 +14,4 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 |---|---|---|---|---|
 | E-001 | 2026-12-17 | CI gate green on the first commit (lint, typecheck, build, secret scan) | [Actions run 49948349828](https://github.com/emmanuelist/trivet/actions/runs/49948349828) | 414e8e2 |
 | E-002 | 2026-12-17 | Production serves the claim in server-rendered HTML | https://trivet-eight.vercel.app (curl: HTTP 200, h1 and og:image present) | 414e8e2 |
+| E-003 | 2026-12-17 | The two mainnet borrow transactions of 22 Feb 2026: both successful; the pool contract paid 1,000,196.70 USDC and 61,249,278.31 XLM | Horizon responses: `docs/evidence/yieldblox-ae721cac….json`, `yieldblox-3e81a3f7….json` and their `-operations.json` (asset balance changes) | this commit |

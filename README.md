@@ -2,17 +2,68 @@
 
 **Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.**
 
-Status: in development on Stellar testnet (December 2026).
+Live app: <https://trivet-eight.vercel.app> · Network: Stellar testnet · Status: in development (December 2026), see [Status](#status)
 
-Trivet is a Soroban contract with the SEP-40 `lastprice` interface that Blend v2 pools already call. It reads Reflector, RedStone and Chainlink, normalises their units, and returns the median only when at least two readings are fresh and agree within a public, immutable tolerance. Otherwise it returns no price, and the pool's borrow reverts.
+## The problem
 
-## Run the app locally
+A Blend v2 lending pool takes its prices from a single oracle contract. If that one source is wrong, the pool lends against the wrong number.
+
+On 22 February 2026 that happened to the YieldBlox pool on Blend, on Stellar mainnet. According to [Script3's post-mortem](https://x.com/script3official/status/2029289721114051073) and [Halborn's analysis](https://www.halborn.com/blog/post/explained-the-yieldblox-hack-february-2026), an attacker pushed the price of a thinly traded asset about 100× on the Stellar DEX, the pool's only price source passed the move through, and the attacker borrowed against the inflated collateral. In two transactions, two minutes apart, the pool contract `CCCCIQSD…YOGYFS` paid out:
+
+| Transaction | Ledger | Time (UTC) | Paid out |
+|---|---|---|---|
+| [`ae721cac…4a31ff`](https://stellar.expert/explorer/public/tx/ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff) | 61,340,384 | 2026-02-22 00:22:09 | 1,000,196.70 USDC |
+| [`3e81a3f7…2d4657`](https://stellar.expert/explorer/public/tx/3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657) | 61,340,408 | 2026-02-22 00:24:27 | 61,249,278.31 XLM |
+
+Both read from Horizon; the raw responses are saved in [`docs/evidence/`](docs/evidence/).
+
+## How Trivet works
+
+This is the design; the contract is being written now (see [Status](#status)). Trivet is one Soroban contract that a Blend pool uses as its oracle, through the same SEP-40 `lastprice` call the pool already makes.
+
+1. For each request it reads three separately operated oracle networks on Stellar: **Reflector**, **RedStone** and **Chainlink**.
+2. It converts their different units to one scale (14, 8 and 18 decimals; timestamps in seconds or milliseconds).
+3. It drops any reading older than that source's freshness window for that asset.
+4. It returns the median only when at least two fresh readings agree within a public tolerance of it (±0.5% for XLM, ETH and BTC; ±0.25% for USDC).
+5. Otherwise it returns no price. Blend treats a missing price as an error, so the borrow reverts.
+
+The sources, windows and tolerances are fixed when the contract is deployed. There is no admin key; a different configuration is a different contract at a different address. Every price and every refusal is emitted as an event with all three readings.
+
+The windows and tolerances come from five days of logged readings of the three testnet feeds. The reasoning and the numbers are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-003).
+
+## Status
+
+| Part | State | Proof |
+|---|---|---|
+| Web app scaffold, server-rendered | deployed | <https://trivet-eight.vercel.app> |
+| CI: lint, typecheck, build, secret scan of the full history | green | [Actions](https://github.com/emmanuelist/trivet/actions) |
+| Trivet contract | not yet written | — |
+| Blend pool priced by Trivet, on testnet | not yet deployed | — |
+
+This table is updated as each part ships, with a transaction hash or a CI run for every row. Nothing here is a mockup: until a part has proof, it is listed as not done.
+
+## Run it locally
 
 Requires Node 26 and pnpm 12.
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev          # http://localhost:3000
+pnpm lint && pnpm typecheck && pnpm build
 ```
 
-The project's current state, plan and decisions are in [`docs/`](docs/).
+## Project documents
+
+| File | What it holds |
+|---|---|
+| [`docs/STATE.md`](docs/STATE.md) | What works today and how it was checked |
+| [`docs/PLAN.md`](docs/PLAN.md) | Milestones and their exit criteria |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Design decisions, with the alternatives rejected |
+| [`docs/CONTEXT.md`](docs/CONTEXT.md) | Verified interfaces of every contract Trivet calls |
+| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | Every public claim and the proof behind it |
+
+## Limits
+
+- Testnet only. Not audited.
+- Agreement is not truth. The three networks are separately operated, but they can draw on the same exchanges.
+- A refused price blocks liquidations as well as borrows. Requiring two of three, not three of three, keeps a price available when one network stalls.
