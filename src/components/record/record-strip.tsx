@@ -5,7 +5,7 @@
 // the record are drawn as breaks and labelled, never bridged. Pointer, touch and arrow keys move a
 // cursor through the decisions; the readout below shows the one under it, with its transaction.
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { legView, VERDICT_TONE, VERDICT_WORD } from "@/components/level/model";
 import { FILL, LegReadout, StateMark, TEXT } from "@/components/level/parts";
 import { duration, priceParts, utcDateTime } from "@/lib/format";
@@ -64,6 +64,12 @@ export function RecordStrip({
   const rows = inst.rows;
   const helpId = useId();
   const svg = useRef<SVGSVGElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  // On a narrow screen the strip scrolls in its frame; open it once at "now", where the latest decisions are.
+  useEffect(() => {
+    const el = frame.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
   const latest = useMemo<Cursor | null>(() => {
     // Start on the most recent decision of the deployment, whichever asset it was.
     let best: Cursor | null = null;
@@ -109,6 +115,12 @@ export function RecordStrip({
     if (next) {
       e.preventDefault();
       setCursor(next);
+      // Keep the chosen decision in view when the strip is wider than its frame.
+      const el = frame.current;
+      if (el && el.scrollWidth > el.clientWidth) {
+        const x = ((rows[next.row].decisions[next.i].at - from) / (to - from)) * 0.985 * el.scrollWidth;
+        if (x < el.scrollLeft + 16 || x > el.scrollLeft + el.clientWidth - 16) el.scrollLeft = x - el.clientWidth / 2;
+      }
     }
   }
 
@@ -125,14 +137,7 @@ export function RecordStrip({
 
   return (
     <div>
-      <div
-        role="group"
-        tabIndex={0}
-        aria-label={`${name}: ${total} decisions. Use the arrow keys to move between them.`}
-        aria-describedby={helpId}
-        onKeyDown={onKey}
-        className="grid grid-cols-[3.5rem_minmax(0,1fr)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
-      >
+      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)]">
         <ul aria-hidden="true" className="border-r border-divider">
           {rows.map((r) => (
             <li key={r.asset} style={{ height: ROW }} className="flex items-center font-mono text-label uppercase wdth-data text-text-muted">
@@ -141,11 +146,13 @@ export function RecordStrip({
           ))}
         </ul>
         <div
-          // On a narrow screen the strip scrolls in its frame; open it at "now", where the latest decisions are.
-          ref={(el) => {
-            if (el) el.scrollLeft = el.scrollWidth;
-          }}
-          className="overflow-x-auto overscroll-x-contain"
+          ref={frame}
+          role="group"
+          tabIndex={0}
+          aria-label={`${name}: ${total} decisions. Use the arrow keys to move between them.`}
+          aria-describedby={helpId}
+          onKeyDown={onKey}
+          className="overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
         >
           <svg
             ref={svg}
