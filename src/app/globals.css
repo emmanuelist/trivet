@@ -57,6 +57,14 @@
   --container-page: 90rem;
 }
 
+/* Width axis (D-005): condensed caps for display and price, 87.5 for mono data and controls. */
+@utility wdth-display {
+  font-variation-settings: "wdth" 75;
+}
+@utility wdth-data {
+  font-variation-settings: "wdth" 87.5;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

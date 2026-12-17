@@ -70,9 +70,10 @@ Measured 2026-12-17 (E-011): 2.8% of the instruction limit.
 - Soroban drops the contract events of a failed transaction, so a refusal inside a reverted borrow leaves no event: Trivet's `record` exists for this (D-006).
 - soroban-sdk 30: `Vec::get` panics if an element has the wrong type; use `try_get` on anything a source returned. A generated `try_x` returns `Result<Result<T, ConversionError>, Result<E, InvokeError>>`: only `Ok(Ok(_))` is a reading. `#[contracttype(export = ...)]` is removed; the spec is pruned automatically. Host 30 places no restriction on event topic types. (crate source, 2026-12-17)
 - Blend's testnet faucet gives 5,000 BLND once per address; a second call returns a 0-op transaction.
+- The app reads Trivet by simulating `record(asset)` with `@stellar/stellar-sdk` 17.5.0 (`rpc.Server.simulateTransaction`). The source account may be a random keypair that does not exist on chain, with sequence 0: simulation needs no signature and no funded account. `scValToNative` returns enum variants as one-element arrays (`["Agreed"]`) and `i128`/`u64` as `bigint`. About 1.4 s per read from the public testnet RPC. (local run, 2026-12-17)
 
 ## Environment
 | Var | Purpose | Where to get it |
 |---|---|---|
-| `STELLAR_RPC_URL` | testnet Soroban RPC | Stellar docs, RPC providers |
+| `STELLAR_RPC_URL` | testnet Soroban RPC for the app's reads; optional, the public SDF endpoint is the default | Stellar docs, RPC providers |
 | `STELLAR_MAINNET_RPC_URL` | mainnet reads by simulation | Stellar docs, RPC providers |

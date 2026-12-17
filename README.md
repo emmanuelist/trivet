@@ -35,7 +35,7 @@ The windows and tolerances come from five days of logged readings of the three t
 
 | Part | State | Proof |
 |---|---|---|
-| Web app scaffold, server-rendered | deployed | <https://trivet-eight.vercel.app> |
+| Web app: the level, server-rendered from Trivet's live testnet decision (re-read about once a minute) | built and checked locally at 375 and 1440 px; live once deployed from `main` | <https://trivet-eight.vercel.app> |
 | CI: lint, typecheck, build, secret scan of the full history | green | [Actions](https://github.com/emmanuelist/trivet/actions) |
 | Trivet contract | on testnet (development instance): reads Reflector, RedStone and Chainlink, prices only when two agree within tolerance and are fresh, emits every outcome; 40 tests | [contract](https://stellar.expert/explorer/testnet/contract/CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU) · [live decision tx](https://stellar.expert/explorer/testnet/tx/b7d14036d095411139193257abcb95e8d91b247c5631b9be544623cf91c9b012) · `cargo test` |
 | Blend pool priced by Trivet, on testnet | active; a borrow priced by Trivet succeeded (11.4M instructions end to end) | [pool](https://stellar.expert/explorer/testnet/contract/CACB3HBYYTBGG233MDEXRUYU344CV6UA44KNINW5VRDA6O44TDJLEOY4) · [borrow tx](https://stellar.expert/explorer/testnet/tx/7d9a82a255c57bace2a9fdb8cca6af4ea3bb2e44d10502b87ed3b6d7a03cac9d) |
