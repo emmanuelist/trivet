@@ -6,7 +6,7 @@ import { StateMark, TEXT } from "@/components/level/parts";
 import { RecordStrip } from "@/components/record/record-strip";
 import { shortAddress, utcDateTime, utcTime } from "@/lib/format";
 import net from "@/lib/network.json";
-import { RANGES, readRecord, streaks, type InstanceKey, type InstanceRecord, type Range, type Streak } from "@/lib/record";
+import { RANGES, readRecord, streaks, type InstanceKey, type Range, type Streak } from "@/lib/record";
 import { NETWORK_NAME, NETWORKS } from "@/lib/trivet-types";
 
 export const metadata: Metadata = {
@@ -37,21 +37,22 @@ const RANGE_WORD: Record<Range, string> = { "24h": "24 hours", "7d": "7 days" };
 export default function RecordPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
-      <p className="font-mono text-label uppercase wdth-data text-text-muted">The record, from testnet events</p>
-      <h1 className="mt-3 max-w-[18ch] pb-2 font-display text-display font-bold uppercase wdth-display text-balance">
-        {CLAIM}
-      </h1>
-      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-16">
-        <p className="max-w-[65ch] text-lede text-pretty text-text-muted">
-          Each time Trivet decides, it emits an event with the verdict and all three readings: when a pool asks it for
-          a price, and when the recorder calls <code className="font-mono text-[0.9em]">record</code> for every asset,
-          about every 15 minutes.
-        </p>
-        <p className="max-w-[65ch] text-body text-pretty text-text-muted">
-          A borrow that Trivet refuses is reverted, and its event with it. The recorder&rsquo;s calls are what keep
-          refusals on chain. This page reads every one of those events back from Stellar testnet; nothing here is
-          stored anywhere else.
-        </p>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-x-16">
+        <div>
+          <p className="font-mono text-label uppercase wdth-data text-text-muted">The record, from testnet events</p>
+          <h1 className="mt-3 max-w-[18ch] pb-2 font-display text-display font-bold uppercase wdth-display text-balance">
+            {CLAIM}
+          </h1>
+          <p className="mt-6 max-w-[60ch] text-lede text-pretty text-text-muted">
+            Each time Trivet decides, it emits an event with the verdict and all three readings. A refused borrow is
+            reverted with its event, so a recorder calls <code className="font-mono text-[0.9em]">record</code> for every
+            asset about every 15 minutes to keep refusals on chain. This page reads every event back from Stellar
+            testnet.
+          </p>
+        </div>
+        <Suspense fallback={<div aria-hidden="true" className="h-72 border border-divider bg-surface-raised lg:self-end" />}>
+          <Totals searchParams={searchParams} />
+        </Suspense>
       </div>
       <Suspense fallback={<RecordShape />}>
         <RecordBody searchParams={searchParams} />
@@ -61,16 +62,13 @@ export default function RecordPage({ searchParams }: { searchParams: Promise<Rec
 }
 
 async function RecordBody({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const q = (await searchParams).range;
-  const range: Range = q === "7d" ? "7d" : "24h";
+  const range = await rangeOf(searchParams);
   const view = await readRecord(range);
 
   return (
     <>
-      <RangeSwitch range={range} />
       {view.ok ? (
         <>
-          <Figures instances={view.instances} />
           <Key />
           {view.instances.map((inst) => (
             <section key={inst.key} aria-labelledby={`i-${inst.key}`} className="mt-14">
@@ -118,15 +116,14 @@ async function RecordBody({ searchParams }: { searchParams: Promise<Record<strin
 
 function RangeSwitch({ range }: { range: Range }) {
   return (
-    <nav aria-label="Range" className="mt-12 flex items-stretch border-y border-divider">
-      <p className="flex items-center pr-4 font-mono text-label uppercase wdth-data text-text-muted">Range</p>
+    <nav aria-label="Range" className="flex items-stretch">
       {(Object.keys(RANGES) as Range[]).map((r) => (
         <Link
           key={r}
           href={r === "24h" ? "/record" : `/record?range=${r}`}
           aria-current={r === range ? "page" : undefined}
           scroll={false}
-          className="flex min-h-11 items-center border-l border-divider px-4 font-mono text-small uppercase wdth-data text-text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]"
+          className="flex min-h-11 items-center whitespace-nowrap border-l border-divider px-3 font-mono text-small uppercase wdth-data text-text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] sm:px-4"
         >
           {RANGE_WORD[r]}
         </Link>
@@ -135,58 +132,95 @@ function RangeSwitch({ range }: { range: Range }) {
   );
 }
 
-/** Counts for the range, per deployment: what was decided and how often a reading was overruled. */
-function Figures({ instances }: { instances: InstanceRecord[] }) {
-  const cols = [
-    { key: "agreed", word: "Agreed", tone: "agreed" as const },
-    { key: "stale", word: "Refused · stale", tone: "stale" as const },
-    { key: "wide", word: "Refused · wide", tone: "wide" as const },
+async function rangeOf(searchParams: Promise<Record<string, string | string[] | undefined>>): Promise<Range> {
+  return (await searchParams).range === "7d" ? "7d" : "24h";
+}
+
+/** The range's totals at a glance, beside the claim: what was decided, refused and overruled. */
+async function Totals({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const range = await rangeOf(searchParams);
+  const view = await readRecord(range);
+  const all = view.ok ? view.instances.flatMap((i) => i.rows.flatMap((r) => r.decisions)) : [];
+  const count = (ds: typeof all, v: string) => ds.filter((d) => d.verdict === v).length;
+  const overruled = (ds: typeof all) => ds.reduce((k, d) => k + d.legs.filter((l) => l.status === "Overruled").length, 0);
+  const latest = view.ok ? streaks(view.instances).find((s) => s.verdict !== "Agreed") : undefined;
+  const figures = [
+    { word: "Decisions", sub: "", n: all.length, tone: null },
+    { word: "Refused", sub: "· stale", n: count(all, "RefusedStale"), tone: "stale" as const },
+    { word: "Refused", sub: "· wide", n: count(all, "RefusedWide"), tone: "wide" as const },
+    { word: "Readings", sub: "overruled", n: overruled(all), tone: "wide" as const },
   ];
   return (
-    <div className="mt-8 overflow-x-auto">
-      <table className="w-full min-w-[34rem] border-collapse text-left">
-        <caption className="sr-only">Decisions in this range, by deployment</caption>
-        <thead>
-          <tr className="border-b border-divider font-mono text-label uppercase wdth-data text-text-muted">
-            <th scope="col" className="py-2 pr-4 font-normal">Deployment</th>
-            <th scope="col" className="py-2 pr-4 text-right font-normal">Decisions</th>
-            {cols.map((c) => (
-              <th key={c.key} scope="col" className={`py-2 pr-4 text-right font-normal ${TEXT[c.tone]}`}>
-                <span className="inline-flex items-center gap-1.5">
-                  <StateMark tone={c.tone} size={8} />
-                  {c.word}
-                </span>
-              </th>
+    <section aria-labelledby="totals" className="border border-divider bg-surface-raised lg:self-end">
+      <div className="flex items-stretch border-b border-divider">
+        <h2 id="totals" className="flex items-center whitespace-nowrap px-4 font-mono text-label uppercase wdth-data text-text-muted sm:px-5">
+          <span className="sr-only sm:not-sr-only">On chain,&nbsp;</span>Last
+        </h2>
+        <RangeSwitch range={range} />
+      </div>
+      {view.ok ? (
+        <div className="p-5">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+            {figures.map((f) => (
+              <div key={`${f.word}${f.sub}`}>
+                <dt className={`min-h-[2lh] font-mono text-label uppercase wdth-data ${f.tone ? TEXT[f.tone] : "text-text-muted"}`}>
+                  <span className="inline-flex items-center gap-1.5">
+                    {f.tone && <StateMark tone={f.tone} size={8} />}
+                    {f.word}
+                  </span>{" "}
+                  <span className="whitespace-nowrap">{f.sub}</span>
+                </dt>
+                <dd className={`mt-1 font-display text-h1 font-bold tabular-nums wdth-display ${f.tone && f.n > 0 ? TEXT[f.tone] : ""}`}>
+                  {f.n.toLocaleString("en-US")}
+                </dd>
+              </div>
             ))}
-            <th scope="col" className="py-2 text-right font-normal text-wide">
-              <span className="inline-flex items-center gap-1.5">
-                <StateMark tone="wide" size={8} />
-                Readings overruled
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody className="font-mono text-body wdth-data tabular-nums">
-          {instances.map((inst) => {
-            const ds = inst.rows.flatMap((r) => r.decisions);
-            const n = (v: string) => ds.filter((d) => d.verdict === v).length;
-            const over = ds.reduce((k, d) => k + d.legs.filter((l) => l.status === "Overruled").length, 0);
-            return (
-              <tr key={inst.key} className="border-b border-divider">
-                <th scope="row" className="py-3 pr-4 font-sans text-body font-semibold">
-                  {INSTANCE[inst.key].name}
+          </dl>
+          <table className="mt-5 w-full border-t border-divider font-mono text-label wdth-data text-text-muted tabular-nums">
+            <caption className="sr-only">By deployment</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="pt-3 pb-1 text-left font-normal">
+                  <span className="sr-only">Deployment</span>
                 </th>
-                <td className="py-3 pr-4 text-right">{ds.length.toLocaleString("en-US")}</td>
-                <td className="py-3 pr-4 text-right">{n("Agreed").toLocaleString("en-US")}</td>
-                <td className="py-3 pr-4 text-right">{n("RefusedStale").toLocaleString("en-US")}</td>
-                <td className="py-3 pr-4 text-right">{n("RefusedWide").toLocaleString("en-US")}</td>
-                <td className="py-3 text-right">{over.toLocaleString("en-US")}</td>
+                <th scope="col" className="pt-3 pb-1 text-right font-normal">Decided</th>
+                <th scope="col" className="pt-3 pb-1 text-right font-normal">Refused</th>
+                <th scope="col" className="pt-3 pb-1 text-right font-normal">Overruled</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+            </thead>
+            <tbody>
+              {view.instances.map((inst) => {
+                const ds = inst.rows.flatMap((r) => r.decisions);
+                return (
+                  <tr key={inst.key}>
+                    <th scope="row" className="py-0.5 text-left font-normal text-text">
+                      {INSTANCE[inst.key].name}
+                    </th>
+                    <td className="py-0.5 text-right">{ds.length}</td>
+                    <td className="py-0.5 text-right">{count(ds, "RefusedStale") + count(ds, "RefusedWide")}</td>
+                    <td className="py-0.5 text-right">{overruled(ds)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {latest && (
+            <p className="mt-4 font-mono text-label wdth-data">
+              <span className="text-text-muted">Latest refusal </span>
+              {utcTime(latest.last.at)} · {INSTANCE[latest.instance].name} · {latest.asset} ·{" "}
+              <a
+                className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 hover:text-text"
+                href={`${net.explorer}/tx/${latest.last.tx}`}
+              >
+                transaction {latest.last.tx.slice(0, 8)}…
+              </a>
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="p-5 text-body text-text-muted">Testnet did not answer; the reason and a way to retry are below.</p>
+      )}
+    </section>
   );
 }
 

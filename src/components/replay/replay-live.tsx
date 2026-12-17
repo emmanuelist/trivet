@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { startReplay, type PlayResult } from "@/app/replay/actions";
+import { PRIMARY } from "@/components/action";
 import { LevelElevation } from "@/components/level/level-elevation";
 import { LevelSingle } from "@/components/level/level-single";
 import { PriceFigure, StateMark } from "@/components/level/parts";
@@ -147,7 +148,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
             type="button"
             onClick={onPlay}
             disabled={running || pending}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center bg-accent px-5 font-mono text-small font-semibold uppercase wdth-data text-on-accent transition-[transform,background-color] duration-150 hover:bg-text active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-divider disabled:text-text-muted"
+            className={PRIMARY}
           >
             {pending ? "Signing on testnet…" : running ? "Replay running" : "Replay 22 Feb 2026"}
           </button>

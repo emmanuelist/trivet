@@ -1,5 +1,6 @@
 import Link from "next/link";
 import net from "@/lib/network.json";
+import { Mark } from "./mark";
 import { NavLink } from "./nav-link";
 
 // The ruled strip on every page: the name, the pages, and the network every value comes from.
@@ -9,9 +10,11 @@ export function Masthead() {
       <nav aria-label="Main" className="mx-auto flex max-w-page items-stretch px-4 sm:px-8">
         <Link
           href="/"
-          className="flex min-h-11 items-center pr-3 font-display text-h3 font-bold uppercase wdth-display sm:pr-5"
+          className="flex min-h-11 min-w-11 items-center gap-2 pr-3 font-display text-h3 font-bold uppercase wdth-display sm:pr-5"
         >
-          Trivet
+          <Mark className="size-6 shrink-0" />
+          {/* Under 360 px the mark alone stands for the name; screen readers still hear it. */}
+          <span className="max-[359px]:sr-only">Trivet</span>
         </Link>
         <NavLink href="/">Level</NavLink>
         <NavLink href="/replay">Replay</NavLink>

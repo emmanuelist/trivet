@@ -174,7 +174,7 @@ export function RecordStrip({
             {ticks.map((k) => (
               <g key={k.t}>
                 <line x1={pctOf(k.t, from, to)} x2={pctOf(k.t, from, to)} y1={rows.length * ROW} y2={rows.length * ROW + 6} strokeWidth="1" className="stroke-border" />
-                <text x={pctOf(k.t, from, to)} y={rows.length * ROW + 20} textAnchor="middle" className="fill-text-muted font-mono text-[11px]">
+                <text x={pctOf(k.t, from, to)} y={rows.length * ROW + 20} textAnchor="middle" className="fill-text-muted font-mono text-[12px]">
                   {k.label}
                 </text>
               </g>
@@ -213,7 +213,7 @@ export function RecordStrip({
                   x={pctOf(g.from + (g.to - g.from) / 2, from, to)}
                   y={ROW / 2 + 4}
                   textAnchor="middle"
-                  className="fill-text-muted font-mono text-[11px]"
+                  className="fill-text-muted font-mono text-[12px]"
                   style={{ paintOrder: "stroke", stroke: "var(--color-surface)", strokeWidth: 6 }}
                 >
                   {label}
