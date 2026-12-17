@@ -29,6 +29,9 @@ Network limits per transaction (testnet = mainnet): 400M instructions · 40 MiB 
 | Trivet (development instance, D-006 rule, D-003 config) | `CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU` | deployed 2026-12-17 (E-006); live `record` and `lastprice` (E-007) |
 | XLM (native asset contract) | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | `stellar contract id asset --asset native` |
 | Test USDC / BTC / ETH, issuer `GDYIXV5U…7336E` | `CDEG7T3W…OAHHL` / `CCC7RC2H…7UGBC` / `CB2TRCJR…UA5W` | `stellar contract asset deploy`, 2026-12-17 |
+| Trivet strict instance (every window 10 min, D-007) | `CDUDJHCUM7JS2YAVG2QZQG7TARVFXCWIPCDKTTLVXEWDMJOPRJNX6POP` | deployed 2026-12-17 with `deploy-testnet.sh <id> strict` |
+| Our Blend v2 instance: pool (oracle = Trivet), backstop, factory, emitter, comet, test BLND | `contracts/scripts/blend-testnet.env` | deployed 2026-12-17 from Blend's testnet code hashes (E-009) |
+Blend's testnet comet factory `CDX2TKEL…T4JY`: `new_c_pool(salt, controller, tokens, weights, balances, swap_fee)`; Blend's own comet uses 80/20 weights and a 0.3% fee (`30000`). Source of hashes and factory: blend-capital/blend-utils `testnet.contracts.json` (read 2026-12-17).
 Reflector's testnet feed takes `Other("XLM")`, `Other("BTC")`, `Other("ETH")`, `Other("USDC")` (simulated 2026-12-17).
 
 ## Contracts we read (mainnet, by simulation)
@@ -54,13 +57,16 @@ Source: blend-contracts-v2 @0bf9b74, `pool/src/pool/pool.rs:102-130`, `status.rs
 | Blend `submit` borrow (2 positions, test oracle) | 4,029,627 | 14 / 4 |
 | Trivet `lastprice(XLM)` (three source calls) | 4,304,380 | 13 / 0 |
 | Trivet `record(XLM)` | 4,441,622 | 13 / 0 |
-A borrow through Trivet is **estimated** at about 13M instructions (Blend submit plus one Trivet read per reserve, 3% of the limit); unverified until measured end to end (M1).
+| Blend `submit` borrow through Trivet (2 reserves, 2 Trivet reads) | 11,378,751 | 25 / 4 |
+Measured 2026-12-17 (E-011): 2.8% of the instruction limit.
 
 ## Traps
 - RedStone's per-asset feed contracts (e.g. BTC `CA4ANRUJ…`) have their code **archived on testnet**: every call needs a restore (~1.88 XLM). Use the adapter. (simulation, 2026-12-11)
 - Units differ per source: 14 dp / seconds, 8 dp / milliseconds, I256 rescaled / seconds. A test that uses one unit everywhere hides the mismatch.
 - Chainlink and RedStone on testnet update on deviation, so stable assets go quiet for hours: Chainlink USDC reached 24.0 h between updates (feed log, 11–16 Dec 2026). Freshness windows are per source and per asset (D-003).
 - soroban-sdk 30 refuses to build a contract to wasm with plain `cargo build` ("soroban-sdk requires stellar-cli v30.0.0+ to build a contract"): build with `stellar contract build`. Native `cargo test` is unaffected. (local build, 2026-12-17)
+- The Stellar CLI simulates before sending and will not submit a transaction whose simulation fails. To record a failure on chain, build the transaction while it succeeds (`--build-only`, then `stellar tx simulate` and `stellar tx sign`; built transactions carry no time bound) and send it with `stellar tx send` once the failing condition holds.
+- A Blend pool's oracle is fixed at deployment: `update_pool` takes no oracle. Each oracle needs its own pool, and each pool its own backstop deposit to activate.
 - Soroban drops the contract events of a failed transaction, so a refusal inside a reverted borrow leaves no event: Trivet's `record` exists for this (D-006).
 - soroban-sdk 30: `Vec::get` panics if an element has the wrong type; use `try_get` on anything a source returned. A generated `try_x` returns `Result<Result<T, ConversionError>, Result<E, InvokeError>>`: only `Ok(Ok(_))` is a reading. `#[contracttype(export = ...)]` is removed; the spec is pruned automatically. Host 30 places no restriction on event topic types. (crate source, 2026-12-17)
 - Blend's testnet faucet gives 5,000 BLND once per address; a second call returns a 0-op transaction.

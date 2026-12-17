@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Deploys Trivet to Stellar testnet with its full, immutable configuration.
 #
-# Usage: contracts/scripts/deploy-testnet.sh <stellar-cli identity>
+# Usage: contracts/scripts/deploy-testnet.sh <stellar-cli identity> [strict]
+#   strict: every freshness window set to 10 minutes. Same sources, same rule; used to show a
+#   refusal on live data, because RedStone and Chainlink publish only when prices move and are
+#   usually older than that (docs/DECISIONS.md D-007).
 # Requires: Stellar CLI 30, run from the repository root after `stellar contract build`.
 #
 # Every value below is frozen at deployment; there is no admin and no setter.
@@ -11,7 +14,8 @@
 #   Assets: native XLM, and test USDC, BTC and ETH issued for this project's Blend pools.
 set -euo pipefail
 
-SOURCE="${1:?usage: deploy-testnet.sh <identity>}"
+SOURCE="${1:?usage: deploy-testnet.sh <identity> [strict]}"
+MODE="${2:-standard}"
 WASM=contracts/target/wasm32v1-none/release/trivet_oracle.wasm
 
 REFLECTOR=CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63
@@ -33,7 +37,12 @@ feed() { # token symbol chainlink_id reflector_window redstone_window chainlink_
 }
 
 H=3600
+if [ "$MODE" = strict ]; then
+  S=600
+  FEEDS="[$(feed "$XLM_SAC" XLM 017be2f55a000332 $S $S $S 50),$(feed "$BTC_SAC" BTC 01a0b4d920000332 $S $S $S 50),$(feed "$ETH_SAC" ETH 01d585327c000332 $S $S $S 50),$(feed "$USDC_SAC" USDC 01a80ff216000332 $S $S $S 25)]"
+else
 FEEDS="[$(feed "$XLM_SAC" XLM 017be2f55a000332 900 $((5 * H)) $((6 * H)) 50),$(feed "$BTC_SAC" BTC 01a0b4d920000332 900 $((5 * H)) $((8 * H)) 50),$(feed "$ETH_SAC" ETH 01d585327c000332 900 $((8 * H)) $((8 * H)) 50),$(feed "$USDC_SAC" USDC 01a80ff216000332 900 $((15 * H)) $((24 * H)) 25)]"
+fi
 SOURCES="{\"reflector\":\"$REFLECTOR\",\"redstone\":\"$REDSTONE\",\"chainlink\":\"$CHAINLINK\"}"
 
 stellar contract deploy --wasm "$WASM" --source "$SOURCE" --network testnet \
