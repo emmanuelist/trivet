@@ -11,9 +11,12 @@ import { PRIMARY } from "@/components/action";
 import { LevelElevation } from "@/components/level/level-elevation";
 import { LevelSingle } from "@/components/level/level-single";
 import { PriceFigure, StateMark } from "@/components/level/parts";
-import { duration, priceParts, toNumber, utcTime } from "@/lib/format";
+import { duration, priceParts, toNumber, utcDateTime, utcTime } from "@/lib/format";
+import { deviationBps, FRESH, median } from "@/lib/legs";
 import net from "@/lib/network.json";
-import type { ReplayView } from "@/lib/replay";
+import type { FeedPrice, ReplayView } from "@/lib/replay";
+import record from "@/lib/replay-record.json";
+import { NETWORKS, type LegStatus } from "@/lib/trivet-types";
 
 type Ok = Extract<ReplayView, { ok: true }>;
 
@@ -30,6 +33,37 @@ function limit(v: Ok, xlm: string | null | undefined, usdc: string | null | unde
 
 function ratio(round: string, first: string) {
   return Number(BigInt(round) * 1_000_000n / BigInt(first)) / 1_000_000;
+}
+
+/**
+ * The decision Trivet emitted at the 100.94× round of the 17 Dec replay (E-018), as a level read.
+ * The event carries the readings and the verdict; the windows and tolerance are the deployment's,
+ * fixed at construction, so they are taken from the live read of the same contract.
+ */
+function recordedRound(live: Ok["trivet"]["xlm"]): { trivet: Ok["trivet"]["xlm"]; single: FeedPrice } {
+  const r = record.round;
+  const raw = NETWORKS.map((n) => ({ n, ...r.legs[n], status: r.legs[n].status as LegStatus }));
+  const ref = median(raw.filter((l) => FRESH.includes(l.status)).map((l) => BigInt(l.price)));
+  return {
+    trivet: {
+      ...live,
+      verdict: "Agreed",
+      price: r.price,
+      priceTimestamp: r.priceTimestamp,
+      readAt: r.readAt,
+      ledger: r.ledger,
+      reference: ref?.toString() ?? null,
+      legs: raw.map((l) => ({
+        network: l.n,
+        status: l.status,
+        price: l.price,
+        timestamp: l.timestamp,
+        windowS: live.legs.find((x) => x.network === l.n)?.windowS ?? 0,
+        deviationBps: ref ? deviationBps(BigInt(l.price), ref) : null,
+      })),
+    },
+    single: { price: r.legs.reflector.price, timestamp: r.legs.reflector.timestamp },
+  };
 }
 
 export function ReplayLive({ initial }: { initial: ReplayView }) {
@@ -112,14 +146,16 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
   const holdFrom = v.replay.started != null ? v.replay.started + v.step * (v.rounds.length - 1) : null;
   const left = running && ends ? Math.max(0, ends - now) : 0;
 
-  const single = v.single.xlm;
-  const trivet = v.trivet.xlm;
-  const singleLimit = limit(v, single?.price, v.single.usdc?.price);
-  const trivetLimit = limit(
-    v,
-    trivet.verdict === "Agreed" ? trivet.price : null,
-    v.trivet.usdc.verdict === "Agreed" ? v.trivet.usdc.price : null,
-  );
+  // While a replay runs the pools show the live reads; otherwise they show the recorded 100.94× round,
+  // where the two pools differ, and the live prices follow in one line below.
+  const rec = running ? null : recordedRound(v.trivet.xlm);
+  const single = rec ? rec.single : v.single.xlm;
+  const trivet = rec ? rec.trivet : v.trivet.xlm;
+  const shownAt = rec ? record.round.readAt : v.readAt;
+  const singleLimit = rec ? null : limit(v, single?.price, v.single.usdc?.price);
+  const trivetLimit = rec
+    ? null
+    : limit(v, trivet.verdict === "Agreed" ? trivet.price : null, v.trivet.usdc.verdict === "Agreed" ? v.trivet.usdc.price : null);
   const tol = 1 + trivet.toleranceBps / 10_000;
   const poisoned =
     single && trivet.verdict === "Agreed" && toNumber(single.price) > toNumber(trivet.price) * tol;
@@ -209,9 +245,18 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
 
       {/* ------------------------------------------------ the two pools */}
       <section aria-labelledby="pools">
-        <h2 id="pools" className="sr-only">
-          The two pools, now
+        <h2 id="pools" className={rec ? "font-display text-h2 font-bold uppercase wdth-display" : "sr-only"}>
+          {rec ? "The two pools at the 100.94× round" : "The two pools, now"}
         </h2>
+        {rec && (
+          <p className="mt-2 mb-8 font-mono text-label wdth-data text-text-muted">
+            Recorded {utcDateTime(record.round.readAt)} · ledger {record.round.ledger.toLocaleString("en-US")} ·{" "}
+            <a className="underline decoration-border underline-offset-4 hover:text-text" href={`${net.explorer}/tx/${record.round.tx}`}>
+              decision {record.round.tx.slice(0, 8)}…
+            </a>{" "}
+            · drawn from the event Trivet emitted. Start a replay to watch it happen live.
+          </p>
+        )}
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <article aria-labelledby="pool-single" className="min-w-0">
             <header className="border-b border-divider pb-3">
@@ -233,7 +278,11 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
               asset="XLM"
               className={`mt-4 text-[clamp(3.5rem,2.4rem+4.5vw,6.5rem)] ${poisoned ? "text-wide" : ""}`}
             />
-            <Limit value={singleLimit} tone={poisoned ? "wide" : "leg"} cXlm={v.cXlm} lUsdc={v.lUsdc} />
+            {rec ? (
+              <Worth price={single?.price ?? null} tone={poisoned ? "wide" : "leg"} />
+            ) : (
+              <Limit value={singleLimit} tone={poisoned ? "wide" : "leg"} cXlm={v.cXlm} lUsdc={v.lUsdc} />
+            )}
             <div className="mt-6">
               <LevelSingle
                 price={single?.price ?? null}
@@ -251,7 +300,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
               <p className="mt-1 font-mono text-small wdth-data">
                 {single ? priceParts(single.price).full : "no reading"}
                 <span className="ml-2 text-text-muted">
-                  {single ? `${duration(Math.max(0, v.readAt - single.timestamp))} old` : ""}
+                  {single ? `${duration(Math.max(0, shownAt - single.timestamp))} old` : ""}
                 </span>
               </p>
               <p className="mt-1.5 font-mono text-label wdth-data text-text-muted">
@@ -272,25 +321,55 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
             <div className="mt-6">
               <LevelElevation
                 read={trivet}
-                afterPrice={<Limit value={trivetLimit} tone="agreed" cXlm={v.cXlm} lUsdc={v.lUsdc} />}
+                afterPrice={
+                  rec ? (
+                    <Worth price={trivet.price} tone="agreed" />
+                  ) : (
+                    <Limit value={trivetLimit} tone="agreed" cXlm={v.cXlm} lUsdc={v.lUsdc} />
+                  )
+                }
               />
             </div>
           </article>
         </div>
 
         <p className="mt-10 border-t-2 border-divider pt-4 font-display text-h3 font-bold uppercase wdth-display" aria-live="polite">
-          {times && times > 1.5
-            ? `The one-feed pool would lend ${times.toFixed(1)}× as much against the same 2,000 XLM.`
-            : "Both pools value 2,000 XLM the same way right now."}
+          {rec && single
+            ? `At that round the one-feed pool valued the same 2,000 XLM at ${(toNumber(single.price) / toNumber(trivet.price)).toFixed(2)}× Trivet's price.`
+            : times && times > 1.5
+              ? `The one-feed pool would lend ${times.toFixed(1)}× as much against the same 2,000 XLM.`
+              : "Both pools value 2,000 XLM the same way right now."}
         </p>
+        {rec && (
+          <p className="mt-3 font-mono text-small wdth-data">
+            <span className="text-text-muted">Now, live · </span>
+            one feed {v.single.xlm ? priceParts(v.single.xlm.price).full : "no reading"}
+            <span className="text-text-muted"> · </span>
+            Trivet {v.trivet.xlm.verdict === "Agreed" ? priceParts(v.trivet.xlm.price).full : "no price"} USD
+          </p>
+        )}
         <p className="mt-2 font-mono text-label wdth-data text-text-muted">
-          Read {utcTime(v.readAt)} · ledger {v.ledger.toLocaleString("en-US")}
+          Live read {utcTime(v.readAt)} · ledger {v.ledger.toLocaleString("en-US")}
           {failedAt ? ` · testnet did not answer at ${failedAt.slice(11, 16)} UTC; showing the last read` : ""}
           {" · "}
           {running ? "re-read every 5 s while the replay runs" : "re-read every 30 s"}
         </p>
       </section>
     </div>
+  );
+}
+
+/** What the collateral is worth at a given XLM price: for the recorded round, which has no USDC read. */
+function Worth({ price, tone }: { price: string | null; tone: "wide" | "agreed" | "leg" }) {
+  return (
+    <dl className="mt-6 border-t border-divider pt-3">
+      <dt className="font-mono text-label uppercase wdth-data text-text-muted">
+        {COLLATERAL_XLM.toLocaleString("en-US")} XLM valued at
+      </dt>
+      <dd className={`mt-1 font-display text-h1 font-bold wdth-display ${tone === "wide" ? "text-wide" : "text-text"}`}>
+        {price ? `${usd.format(COLLATERAL_XLM * toNumber(price))} USD` : "No price"}
+      </dd>
+    </dl>
   );
 }
 

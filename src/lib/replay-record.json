@@ -35,5 +35,30 @@
     "xlm": 2000,
     "oneFeedUsd": "11.5597",
     "agreedUsd": "0.114281"
+  },
+  "round": {
+    "what": "The decision at the 100.94\u00d7 round, as the contract emitted it",
+    "ledger": 6291005,
+    "tx": "151e82d571d24b2b89299ca386fb196abd60856dcf08ca0e65918e45c923d702",
+    "readAt": 1797478679,
+    "price": "11428050493790",
+    "priceTimestamp": 1797471509,
+    "legs": {
+      "reflector": {
+        "price": "1155971793499612",
+        "status": "Overruled",
+        "timestamp": 1797478500
+      },
+      "redstone": {
+        "price": "11430251000000",
+        "status": "Agrees",
+        "timestamp": 1797475000
+      },
+      "chainlink": {
+        "price": "11425849987580",
+        "status": "Agrees",
+        "timestamp": 1797471509
+      }
+    }
   }
 }
