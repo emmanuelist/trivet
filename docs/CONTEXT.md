@@ -1,6 +1,8 @@
 # Context
 Verified facts about everything this project depends on. Each entry says how it was verified, so no session has to re-derive it or trust training data. Read before touching an integration.
 
+Dates are when each fact was read. Facts dated before 14 Dec 2026, when the submission period opened, are research into public interfaces; the code in this repository starts on 17 Dec 2026.
+
 ## Platforms and environments
 | Name | Kind | ID | Endpoint | Explorer | Verified |
 |---|---|---|---|---|---|

@@ -66,6 +66,7 @@ Blend publishes an [oracle aggregator](https://github.com/blend-capital/oracle-a
 | Replay page: start the 22 Feb replay with one button and watch both pools from the chain | live; the button sends ReplayFeed's `play()` from the server, and the page re-reads both pools every 5 s while the replay runs | [`/replay`](https://trivet-eight.vercel.app/replay) · [play tx from the button](https://stellar.expert/explorer/testnet/tx/549ece5dbfdc17b947e2b06aadce1680eb0352102f893975842d6ce222c2d4ca) |
 | The 22 Feb 2026 jump, replayed on testnet | ReplayFeed, a disclosed stand-in feed, replays the four Reflector rounds decoded from the mainnet ledger. At 100.94× the XLM price, a pool priced by that one feed lent 5,000 USDC against 2,000 XLM; the same borrow from a pool priced by Trivet failed: Trivet overruled the jump and kept the price RedStone and Chainlink agreed on | [replay](https://stellar.expert/explorer/testnet/tx/3e2d6c87a13d1026d71a19f76aeb65da623fa52082551e180af721991301d5c2) · [single feed lends](https://stellar.expert/explorer/testnet/tx/662c114110afee07ee26ab3ab1dcb05a4388adabac1e2ffac7ac78e3500a6d24) · [Trivet pool refuses](https://stellar.expert/explorer/testnet/tx/ff8683c9e798fc592dc8c763839845ea7f45b9199fe7d0c9775c66c7c18b96d7) · [Trivet's decision](https://stellar.expert/explorer/testnet/tx/151e82d571d24b2b89299ca386fb196abd60856dcf08ca0e65918e45c923d702) |
 | A refusal because the networks disagreed, on testnet | with Chainlink outside its window (a disclosed setting of this replay instance, standing in for a network that has stopped publishing), the replayed jump and RedStone were the only fresh readings and were 100× apart: Trivet gave no price. In the same round, with all three networks fresh, the replay instance overruled the jump | [refusal](https://stellar.expert/explorer/testnet/tx/b0f83d45431cf219defbbb5594ace94815728ed1e2d9cb39051e81a15995a2f1) · [overruled, same round](https://stellar.expert/explorer/testnet/tx/ffc703f9c3a7898d086d3996adeeaa4166a627eeb7bfc86604fbd539456cfd98) · [`/record`](https://trivet-eight.vercel.app/record) |
+| A real network overruled on live data, on testnet | no replay involved: on 18 Dec 2026 at 14:48 UTC the testnet Reflector feed, 3 minutes old during a fast move, read 1.32% (XLM), 1.47% (BTC) and 1.87% (ETH) below the price RedStone and Chainlink agreed on. The tolerance is 0.50%, so Trivet left Reflector out and priced from the two that agreed. A gap this size is ordinary lag, not an attack; it shows the rule acting on real prices | [XLM](https://stellar.expert/explorer/testnet/tx/cada51abf486d0ce14e6b3648a3c4c9e63b7ebc0abad03b879af5926d1448dc7) · [BTC](https://stellar.expert/explorer/testnet/tx/53f2011b24b78c011a97d7ce72cfd37e7beefcf47bc20280e016b75a83688b00) · [ETH](https://stellar.expert/explorer/testnet/tx/8128c6d935d9d32dd954d7d4f391a625d98b3b08d92da9b3ee0ca9aa6e2d9e6d) · [E-030](docs/EVIDENCE.md) |
 | Measured: loss on the replay and cost in availability | on the replayed jump the single-feed pool paid out 5,000 USDC and the Trivet pool nothing; over 7 days of on-chain decisions the standard instance priced 79 of 79, as often as one feed alone would have, while the strict instance priced 13 of 77. Re-run it with one command, no keys | `node scripts/measure.mjs` · [output](docs/evidence/measure-2026-12-17.txt) |
 
 This table is updated as each part ships, with a transaction hash or a CI run for every row. Nothing here is a mockup: until a part has proof, it is listed as not done.
@@ -90,6 +91,13 @@ cargo test
 stellar contract build
 ```
 
+The deployed contract is this code. With the pinned toolchain (Rust 1.100.1, Stellar CLI 30.0.1), `stellar contract build` prints `Wasm Hash: 64634c2fe4a995a3d90b6aebaaa7a4d06ea44ba3f02beefcd3869d35e6e074b7`, and the wasm on testnet hashes the same ([E-031](docs/EVIDENCE.md)):
+
+```bash
+stellar contract fetch --network testnet --id CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU -o deployed.wasm
+shasum -a 256 deployed.wasm
+```
+
 ## What's real and what isn't
 
 - **Real:** the three oracle networks' testnet contracts (Reflector, RedStone, Chainlink), read live on every decision; Trivet's contract; the Blend v2 pools, deployed by us from Blend's own unmodified testnet code; every transaction and event linked here; every value the app shows.
@@ -101,6 +109,8 @@ stellar contract build
 ## Built by
 
 [emmanuelist](https://github.com/emmanuelist), solo, for Stellar Hacks: Full Orbit (December 2026).
+
+All code here was written in the submission period: the first commit is 17 Dec 2026, and every contract was deployed on or after it. Before the period opened, I read the public interfaces of Reflector, RedStone, Chainlink and Blend and measured their costs on testnet, and a throwaway spike deployed a Blend pool to check that one could be activated ([D-002](docs/DECISIONS.md)). Those reads are kept in [`docs/CONTEXT.md`](docs/CONTEXT.md) under their own dates. No code or contract from that research is in this repository or in use.
 
 ## Licence
 
@@ -121,4 +131,4 @@ MIT, in [`LICENSE`](LICENSE).
 - Freshness windows are hours on the standard deployment (for XLM: Reflector 15 min, RedStone 5 h, Chainlink 6 h; each asset's are on its level page), because on testnet RedStone and Chainlink publish when the price moves rather than on a clock. Blend's aggregator allows 6 to 60 minutes. Two readings hours old can still agree and set the price. The strict deployment holds every window to 10 minutes and refuses far more often: it priced 13 of 77 decisions in the measured week against 79 of 79 for the standard one ([E-024](docs/EVIDENCE.md)).
 - The contract's storage lives about 120 days from its last extension. Every `record` call extends it; the recorder calls `record` every 15 minutes, and anyone can call it. `lastprice`, the call a borrow makes, does not extend it.
 - Agreement is not truth. The three networks are separately operated, but they can draw on the same exchanges.
-- A refused price blocks liquidations as well as borrows. Requiring two of three, not three of three, keeps a price available when one network stalls.
+- A refused price blocks new liquidations as well as borrows. Blend reads every price with `lastprice(..).unwrap_optimized()` ([pool.rs#L125](https://github.com/blend-capital/blend-contracts-v2/blob/0bf9b74d22affa230554c0422d29936011c61e75/pool/src/pool/pool.rs#L125)), so when Trivet returns nothing, starting a liquidation auction reverts, because it values the user's positions first ([user_liquidation_auction.rs#L47](https://github.com/blend-capital/blend-contracts-v2/blob/0bf9b74d22affa230554c0422d29936011c61e75/pool/src/auctions/user_liquidation_auction.rs#L47)). An auction already running can still be filled: the fill reads no price, though a filler who holds debt is health-checked, which does ([submit.rs#L188](https://github.com/blend-capital/blend-contracts-v2/blob/0bf9b74d22affa230554c0422d29936011c61e75/pool/src/pool/submit.rs#L188)). Any SEP-40 oracle that returns `None` does the same. Two of three, not three of three, keeps a price available when one network stalls: the standard deployment has priced every decision it has recorded ([E-024](docs/EVIDENCE.md)). The cost falls when two networks disagree, the moment a single feed would have been wrong.
