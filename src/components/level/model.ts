@@ -1,3 +1,4 @@
+import { deviationBps } from "@/lib/legs";
 // The level's geometry and words, derived only from Trivet's own outcome. Every surface that draws the
 // level uses this, so the states mean the same thing everywhere.
 
@@ -117,6 +118,13 @@ export function countText(verdict: Read["verdict"], statuses: readonly string[])
   return `${statuses.filter((x) => x !== "Stale" && x !== "Silent").length} of 3 fresh · needs 2`;
 }
 
+/** Where the agreed price sits on the vial, on the same scale as the legs. */
+function priceX(read: Read): number {
+  if (!read.reference || read.reference === "0") return 0;
+  const raw = deviationBps(BigInt(read.price), BigInt(read.reference)) / (read.toleranceBps * SPAN);
+  return Math.max(-1, Math.min(1, raw));
+}
+
 export function view(read: Read) {
   const legs = legViews(read, read.legs);
   const holding = legs.filter((l) => l.status === "Agrees");
@@ -129,7 +137,9 @@ export function view(read: Read) {
     agreed,
     nAgree: holding.length,
     countText: countText(read.verdict, legs.map((l) => l.status)),
-    bubble: agreed ? { from: Math.min(...xs), to: Math.max(...xs) } : null,
+    // The bubble is centred on the agreed price (the median of the agreeing readings, not their midpoint),
+    // wide enough to cover every agreeing reading.
+    bubble: agreed ? { from: Math.min(...xs), to: Math.max(...xs), at: priceX(read) } : null,
     price: agreed ? priceParts(read.price) : null,
     verdictWord: VERDICT_WORD[read.verdict],
     tone: VERDICT_TONE[read.verdict],

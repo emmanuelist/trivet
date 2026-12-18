@@ -2,7 +2,11 @@
 
 **Trivet prices a Stellar lending pool only when two of three oracle networks agree, and refuses when they don't.**
 
-Live app: <https://trivet-eight.vercel.app> · Network: Stellar testnet · Status: contract, Blend pools, recorder and three pages live on testnet, see [Status](#status)
+Live app: <https://trivet-eight.vercel.app> · Network: Stellar testnet · Status: contract, Blend pools, recorder and app live on testnet (home, a level for each of four assets, Replay, Lab, Record, Developers), see [Status](#status)
+
+**Check it in a minute:** at the replayed 100.94× price, the pool priced by one feed [lent 5,000 USDC](https://stellar.expert/explorer/testnet/tx/662c114110afee07ee26ab3ab1dcb05a4388adabac1e2ffac7ac78e3500a6d24); the same borrow from the pool priced by Trivet [failed](https://stellar.expert/explorer/testnet/tx/ff8683c9e798fc592dc8c763839845ea7f45b9199fe7d0c9775c66c7c18b96d7), because [Trivet overruled the jump](https://stellar.expert/explorer/testnet/tx/151e82d571d24b2b89299ca386fb196abd60856dcf08ca0e65918e45c923d702). Raw captures of each are in [`docs/evidence/`](docs/evidence/), so they outlast a testnet reset.
+
+**Scope:** Trivet prices only the assets it was deployed with, each read from all three networks: here XLM, BTC, ETH and USDC. For any other asset it returns no price, so a pool cannot lend against it. The 22 Feb attack was on USTRY, a thinly traded asset; the replay applies its recorded move to XLM, which all three networks quote. See [Limits](#limits).
 
 ## The problem
 
@@ -95,5 +99,6 @@ stellar contract build
 ## Limits
 
 - Testnet only. Not audited.
+- Trivet protects only assets that three separately operated networks publish. A long-tail asset like USTRY, the one attacked on 22 Feb, can be priced by Trivet only once two other independent networks publish it; until then Trivet returns no price for it, which keeps it out of a Trivet-priced pool rather than pricing it safely.
 - Agreement is not truth. The three networks are separately operated, but they can draw on the same exchanges.
 - A refused price blocks liquidations as well as borrows. Requiring two of three, not three of three, keeps a price available when one network stalls.

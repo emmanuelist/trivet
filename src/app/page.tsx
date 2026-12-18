@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PRIMARY, SECONDARY } from "@/components/action";
 import { AssetSwitch } from "@/components/asset-switch";
 import { Level } from "@/components/level/level";
+import net from "@/lib/network.json";
+import record from "@/lib/replay-record.json";
 import site from "@/lib/site.json";
 
 // Home: the claim as the h1, and Trivet's live decision for XLM in the first HTML response.
@@ -31,6 +33,34 @@ function Claim({ text }: { text: string }) {
   );
 }
 
+/**
+ * The other half of the claim, on the first screen: the recorded replay of 22 Feb 2026 on testnet,
+ * where one feed's 100.94× price was lent against and Trivet's pool refused the same borrow. Every
+ * figure links to its transaction (replay-record.json, E-018).
+ */
+function Refused() {
+  const [, , lent, failed] = record.steps;
+  const link = "underline decoration-border underline-offset-4 hover:text-text";
+  return (
+    <section aria-labelledby="refused" className="border-l-2 border-wide pl-4">
+      <h2 id="refused" className="font-mono text-label uppercase wdth-data text-text-muted">
+        22 Feb 2026, a Blend pool exploit, replayed on testnet
+      </h2>
+      <p className="mt-2 max-w-measure text-body text-pretty">
+        One feed passed a 100.94× XLM price, and the pool it priced{" "}
+        <a className={link} href={`${net.explorer}/tx/${lent.tx}`}>
+          lent 5,000&nbsp;USDC
+        </a>{" "}
+        against 2,000 XLM worth 229 USD. The pool priced by Trivet{" "}
+        <a className={`${link} text-wide`} href={`${net.explorer}/tx/${failed.tx}`}>
+          refused the same borrow
+        </a>
+        : RedStone and Chainlink agreed, and the jump was overruled.
+      </p>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-20">
@@ -49,11 +79,14 @@ export default function Home() {
             Every decision on chain
           </Link>
         </nav>
-        <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <div className="lg:col-start-1 lg:row-start-3">
+          <Refused />
+        </div>
+        <div className="lg:col-start-2 lg:row-span-4 lg:row-start-1">
           <Level />
           <AssetSwitch current="xlm" label="Every asset" className="mx-auto mt-8 max-w-[38rem]" />
         </div>
-        <p className="max-w-measure text-lede text-pretty text-text-muted lg:col-start-1 lg:row-start-3 lg:self-start">{site.lede}</p>
+        <p className="max-w-measure text-lede text-pretty text-text-muted lg:col-start-1 lg:row-start-4 lg:self-start">{site.lede}</p>
       </div>
     </main>
   );

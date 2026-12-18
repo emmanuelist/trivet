@@ -139,10 +139,9 @@ export function LevelElevation({
           {/* the bubble: spans the agreeing readings. It settles in on first paint, glides when the readings
               move (the Lab), and drains away on a refusal; see .level-bubble in globals.css. */}
           {(() => {
-            const x0 = v.bubble ? vx(v.bubble.from) : CX;
-            const x1 = v.bubble ? vx(v.bubble.to) : CX;
-            const w = Math.max(64, x1 - x0 + 40);
-            const mid = (x0 + x1) / 2;
+            const mid = v.bubble ? vx(v.bubble.at) : CX;
+            const reach = v.bubble ? Math.max(mid - vx(v.bubble.from), vx(v.bubble.to) - mid) : 0;
+            const w = Math.max(64, reach * 2 + 40);
             return (
               <g className="level-bubble" data-on={v.bubble ? "" : undefined} style={{ transform: `translateX(${mid - CX}px)` }}>
                 <g className="level-bubble-body">

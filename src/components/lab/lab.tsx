@@ -173,6 +173,7 @@ export function Lab({ seed }: { seed: LabSeed }) {
                     min={0}
                     max={FACTORS.length - 1}
                     value={FACTORS.includes(state[i].factor) ? FACTORS.indexOf(state[i].factor) : ONE}
+                    aria-label={`${NETWORK_NAME[n]} price`}
                     aria-valuetext={factorText(state[i].factor)}
                     disabled={state[i].silent}
                     onChange={(e) => set(i, { factor: FACTORS[Number(e.target.value)] })}
@@ -188,6 +189,7 @@ export function Lab({ seed }: { seed: LabSeed }) {
                     min={0}
                     max={AGES.length - 1}
                     value={nearest(AGES, state[i].age)}
+                    aria-label={`${NETWORK_NAME[n]} age`}
                     aria-valuetext={`${duration(state[i].age)}${state[i].age > seed.windows[i] ? ", past its window" : ""}`}
                     disabled={state[i].silent}
                     onChange={(e) => set(i, { age: AGES[Number(e.target.value)] })}
@@ -198,6 +200,7 @@ export function Lab({ seed }: { seed: LabSeed }) {
               <label className="mt-2 inline-flex min-h-11 items-center gap-3 font-mono text-small uppercase wdth-data text-text-muted">
                 <input
                   type="checkbox"
+                  aria-label={`${NETWORK_NAME[n]} returns nothing`}
                   checked={state[i].silent}
                   onChange={(e) => set(i, { silent: e.target.checked })}
                   className="size-5 accent-[var(--color-text)]"
