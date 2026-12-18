@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Martian_Mono } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
 import { Masthead } from "@/components/masthead";
 import site from "@/lib/site.json";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased">
         <Masthead />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

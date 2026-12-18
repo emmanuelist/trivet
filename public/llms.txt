@@ -8,6 +8,9 @@ Live on Stellar testnet. Trivet is one Soroban contract that a Blend v2 pool use
 
 - [Level](https://trivet-eight.vercel.app/): Trivet's live decision for XLM, read from testnet.
 - [Replay](https://trivet-eight.vercel.app/replay): the 22 Feb 2026 oracle jump replayed on testnet; a pool priced by one feed lends 5,000 USDC against it, the pool priced by Trivet lends nothing.
+- [Level per asset](https://trivet-eight.vercel.app/level/btc): one page each for XLM, BTC, ETH and USDC, with the rules read from the contract.
+- [Lab](https://trivet-eight.vercel.app/lab): set the three networks' readings yourself; Trivet's own rule, compiled to wasm, decides. Simulated, and labelled so.
+- [Developers](https://trivet-eight.vercel.app/developers): use Trivet as a Blend pool's oracle; the SEP-40 calls it answers, read live, a keyless read to run, its events and every contract address.
 - [Record](https://trivet-eight.vercel.app/record): every decision of the last 7 days, refusals included, read back from chain events.
 
 ## Proof

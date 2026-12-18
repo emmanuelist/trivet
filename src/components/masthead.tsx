@@ -20,7 +20,11 @@ export function Masthead() {
         <NavLink href="/replay">Replay</NavLink>
         <NavLink href="/lab">Lab</NavLink>
         <NavLink href="/record">Record</NavLink>
-        <p className="ml-auto hidden items-center border-l border-divider pl-3 font-mono text-label uppercase wdth-data text-text-muted sm:flex sm:pl-5">
+        {/* No room on a phone: there the footer carries it. */}
+        <NavLink href="/developers" className="hidden md:flex">
+          Developers
+        </NavLink>
+        <p className="ml-auto hidden items-center border-l border-divider pl-5 font-mono text-label uppercase wdth-data text-text-muted lg:flex">
           {net.network}
         </p>
       </nav>
