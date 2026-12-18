@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { LevelElevation } from "@/components/level/level-elevation";
-import { VERDICT_TONE, VERDICT_WORD, type Read } from "@/components/level/model";
+import { countText, VERDICT_TONE, VERDICT_WORD, type Read } from "@/components/level/model";
 import { TEXT } from "@/components/level/parts";
 import { deviationBps, FRESH, median } from "@/lib/legs";
 import { duration, priceParts, toNumber } from "@/lib/format";
@@ -86,7 +86,7 @@ export function Lab({ seed }: { seed: LabSeed }) {
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16">
       <section aria-labelledby="scenarios" className="lg:col-start-1 lg:row-start-1">
         <h2 id="scenarios" className="font-mono text-label uppercase wdth-data text-text-muted">
-          Six ways a network can fail
+          As read, and five ways a network can fail
         </h2>
         <div role="group" aria-label="Scenarios" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {all.map((p) => (
@@ -101,12 +101,13 @@ export function Lab({ seed }: { seed: LabSeed }) {
             </button>
           ))}
         </div>
-        <p className="mt-3 min-h-[3lh] max-w-[60ch] text-body text-pretty text-text-muted sm:min-h-[2lh]" aria-live="polite">
+        <p className="mt-3 min-h-[3lh] max-w-measure text-body text-pretty text-text-muted sm:min-h-[2lh]" aria-live="polite">
           {all.find((p) => p.id === active)?.note ?? "Your own readings: change any network below."}
         </p>
       </section>
 
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      {/* From 1024 px the level stays in view while the readings below are changed. */}
+      <div className="lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
         {error ? (
           <div role="alert" className="border border-wide p-5">
             <h2 className="font-display text-h3 font-bold uppercase wdth-display text-wide">The rule did not load</h2>
@@ -118,6 +119,7 @@ export function Lab({ seed }: { seed: LabSeed }) {
         ) : read && out ? (
           <LevelElevation
             read={read}
+            tag="Simulated"
             footer={
               <p className="font-mono text-label wdth-data text-text-muted">
                 Simulated in this browser by Trivet&rsquo;s rule · starting point read from testnet {seed.readAtText} · no
@@ -131,6 +133,7 @@ export function Lab({ seed }: { seed: LabSeed }) {
           </div>
         )}
         {out ? <Compare trivet={out} single={single} /> : null}
+        <Announce out={out} />
       </div>
 
       <section aria-labelledby="readings" className="lg:col-start-1 lg:row-start-2">
@@ -226,7 +229,7 @@ function Compare({ trivet, single }: { trivet: RuleOutput; single: bigint | null
           </div>
         ))}
       </dl>
-      <p className="mt-4 max-w-[65ch] text-body text-pretty text-text-muted">
+      <p className="mt-4 max-w-measure text-body text-pretty text-text-muted">
         A pool lends against this figure. With no price, Blend reverts the borrow.
       </p>
     </section>
@@ -258,4 +261,24 @@ function toRead(seed: LabSeed, out: RuleOutput): Read {
     reference: ref?.toString() ?? null,
     legs,
   };
+}
+
+/**
+ * The verdict for screen readers, said once the readings settle: the visible bar and the drawing
+ * change on every slider step, so this waits 400 ms after the last change.
+ */
+function Announce({ out }: { out: RuleOutput | null }) {
+  const text = out
+    ? `Trivet: ${VERDICT_WORD[out.verdict]}${out.verdict === "Agreed" ? `, ${priceParts(out.price.toString()).full}` : ", no price"}. ${countText(out.verdict, out.legs.map((l) => l.status))}.`
+    : "";
+  const [said, setSaid] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setSaid(text), 400);
+    return () => clearTimeout(t);
+  }, [text]);
+  return (
+    <p className="sr-only" aria-live="polite">
+      {said}
+    </p>
+  );
 }

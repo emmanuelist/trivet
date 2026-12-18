@@ -6,7 +6,7 @@
 // cursor through the decisions; the readout below shows the one under it, with its transaction.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { legView, VERDICT_TONE, VERDICT_WORD } from "@/components/level/model";
+import { legViews, VERDICT_TONE, VERDICT_WORD } from "@/components/level/model";
 import { FILL, LegReadout, StateMark, TEXT } from "@/components/level/parts";
 import { duration, priceParts, utcDateTime } from "@/lib/format";
 import net from "@/lib/network.json";
@@ -65,11 +65,12 @@ export function RecordStrip({
   const helpId = useId();
   const svg = useRef<SVGSVGElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  // On a narrow screen the strip scrolls in its frame; open it once at "now", where the latest decisions are.
-  useEffect(() => {
+  const [edges, setEdges] = useState({ before: false, after: false });
+  function measure() {
     const el = frame.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, []);
+    if (!el) return;
+    setEdges({ before: el.scrollLeft > 4, after: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }
   const latest = useMemo<Cursor | null>(() => {
     // Start on the most recent decision of the deployment, whichever asset it was.
     let best: Cursor | null = null;
@@ -80,6 +81,19 @@ export function RecordStrip({
     return best;
   }, [rows]);
   const [cursor, setCursor] = useState<Cursor | null>(latest);
+  // On a narrow screen the strip scrolls in its frame. Open it once with the latest decision in view, a
+  // quarter in from the right edge: a deployment that decides rarely would otherwise open on empty time.
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    if (latest) {
+      const x = ((rows[latest.row].decisions[latest.i].at - from) / (to - from)) * 0.985 * el.scrollWidth;
+      el.scrollLeft = x - el.clientWidth * 0.75;
+    } else el.scrollLeft = el.scrollWidth;
+    measure();
+    // Only on mount: later scrolling belongs to the reader.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const sel = cursor ? rows[cursor.row]?.decisions[cursor.i] : undefined;
   const total = rows.reduce((n, r) => n + r.decisions.length, 0);
   const height = rows.length * ROW + AXIS;
@@ -145,6 +159,7 @@ export function RecordStrip({
             </li>
           ))}
         </ul>
+        <div className="relative min-w-0">
         <div
           ref={frame}
           role="group"
@@ -152,6 +167,7 @@ export function RecordStrip({
           aria-label={`${name}: ${total} decisions. Use the arrow keys to move between them.`}
           aria-describedby={helpId}
           onKeyDown={onKey}
+          onScroll={measure}
           className="overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
         >
           <svg
@@ -232,7 +248,23 @@ export function RecordStrip({
             )}
           </svg>
         </div>
+          {/* When the strip is wider than its frame, a fade marks the edge that hides more of the record. */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-y-0 left-0 w-8 bg-linear-to-r from-surface to-transparent transition-opacity duration-150 motion-reduce:transition-none ${edges.before ? "opacity-100" : "opacity-0"}`}
+          />
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-surface to-transparent transition-opacity duration-150 motion-reduce:transition-none ${edges.after ? "opacity-100" : "opacity-0"}`}
+          />
+        </div>
       </div>
+      {(edges.before || edges.after) && (
+        <p aria-hidden className="mt-2 flex justify-between pl-14 font-mono text-label uppercase wdth-data text-text-muted">
+          <span>{edges.before && "← Earlier"}</span>
+          <span>{edges.after && "Later →"}</span>
+        </p>
+      )}
       <p id={helpId} className="sr-only">
         Left and right move to the previous or next decision for this asset; up and down change asset; Home and End go
         to the first and last.
@@ -244,7 +276,7 @@ export function RecordStrip({
 
 function Readout({ d, asset }: { d: Decision; asset: string }) {
   const tone = VERDICT_TONE[d.verdict];
-  const legs = d.legs.map((l) => legView({ readAt: d.at, toleranceBps: d.toleranceBps }, l));
+  const legs = legViews({ readAt: d.at, toleranceBps: d.toleranceBps, verdict: d.verdict }, d.legs);
   const price = d.verdict === "Agreed" ? priceParts(d.price) : null;
   return (
     <div aria-live="polite" className="mt-4 border-t border-divider pt-4">

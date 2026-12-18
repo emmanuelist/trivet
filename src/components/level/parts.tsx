@@ -50,7 +50,7 @@ export function StateMark({ tone, size = 10, className = "" }: { tone: LegTone; 
   );
 }
 
-export function VerdictChip({ tone, word, nAgree }: { tone: "agreed" | "wide" | "stale"; word: string; nAgree: number }) {
+export function VerdictChip({ tone, word, count }: { tone: "agreed" | "wide" | "stale"; word: string; count: string }) {
   return (
     <p
       className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-small uppercase wdth-data tracking-wide ${TEXT[tone]} ${BORDER[tone]}`}
@@ -58,7 +58,7 @@ export function VerdictChip({ tone, word, nAgree }: { tone: "agreed" | "wide" | 
       <StateMark tone={tone} />
       <span>{word}</span>
       <span aria-hidden="true">·</span>
-      <span>{nAgree} of 3 agree</span>
+      <span>{count}</span>
     </p>
   );
 }

@@ -18,7 +18,7 @@ export async function Level({ asset = "XLM", contract = net.trivet }: { asset?: 
       <h2 id="level-unavailable" className="font-display text-h2 font-bold uppercase wdth-display">
         Testnet did not answer
       </h2>
-      <p className="mt-3 max-w-[65ch] text-body text-text-muted">
+      <p className="mt-3 max-w-measure text-body text-text-muted">
         Trivet&rsquo;s decision for {read.asset} could not be read at {at} UTC, so no level is drawn rather than an old
         one. The page tries again within a minute. The contract&rsquo;s own record is on the explorer.
       </p>

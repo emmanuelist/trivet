@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LEG_TONE, LEG_WORD, VERDICT_TONE, VERDICT_WORD } from "@/components/level/model";
+import { LEG_TONE, legWord, VERDICT_TONE, VERDICT_WORD } from "@/components/level/model";
 import { StateMark, TEXT } from "@/components/level/parts";
 import { RecordStrip } from "@/components/record/record-strip";
 import { shortAddress, utcDateTime, utcTime } from "@/lib/format";
@@ -47,7 +47,7 @@ export default function RecordPage({ searchParams }: { searchParams: Promise<Rec
           <h1 className="mt-3 max-w-[8.3em] pb-2 font-display md:max-w-[8.1em] xl:max-w-[7.7em] text-display font-bold uppercase wdth-display text-balance">
             {CLAIM}
           </h1>
-          <p className="mt-6 max-w-[60ch] text-lede text-pretty text-text-muted">
+          <p className="mt-6 max-w-measure text-lede text-pretty text-text-muted">
             Each time Trivet decides, it emits an event with the verdict and all three readings. A refused borrow is
             reverted with its event, so a recorder calls <code className="font-mono text-[0.9em]">record</code> for every
             asset about every 15 minutes to keep refusals on chain. This page reads every event back from Stellar
@@ -87,7 +87,7 @@ async function RecordBody({ searchParams }: { searchParams: Promise<Record<strin
                   Trivet {shortAddress(inst.contract)}
                 </a>
               </div>
-              <p className="mt-1 mb-5 max-w-[70ch] text-body text-pretty text-text-muted">{INSTANCE[inst.key].note}</p>
+              <p className="mt-1 mb-5 max-w-measure text-body text-pretty text-text-muted">{INSTANCE[inst.key].note}</p>
               <RecordStrip inst={inst} name={INSTANCE[inst.key].name} from={view.from} to={view.to} />
             </section>
           ))}
@@ -187,9 +187,9 @@ async function Totals({ searchParams }: { searchParams: Promise<Record<string, s
                 <th scope="col" className="pt-3 pb-1 text-left font-normal">
                   <span className="sr-only">Deployment</span>
                 </th>
-                <th scope="col" className="pt-3 pb-1 text-right font-normal">Decided</th>
-                <th scope="col" className="pt-3 pb-1 text-right font-normal">Refused</th>
-                <th scope="col" className="pt-3 pb-1 text-right font-normal">Overruled</th>
+                <th scope="col" className="pt-3 pb-1 pl-4 text-right font-normal">Decided</th>
+                <th scope="col" className="pt-3 pb-1 pl-4 text-right font-normal">Refused</th>
+                <th scope="col" className="pt-3 pb-1 pl-4 text-right font-normal">Overruled</th>
               </tr>
             </thead>
             <tbody>
@@ -200,9 +200,9 @@ async function Totals({ searchParams }: { searchParams: Promise<Record<string, s
                     <th scope="row" className="py-0.5 text-left font-normal text-text">
                       {INSTANCE[inst.key].name}
                     </th>
-                    <td className="py-0.5 text-right">{ds.length}</td>
-                    <td className="py-0.5 text-right">{count(ds, "RefusedStale") + count(ds, "RefusedWide")}</td>
-                    <td className="py-0.5 text-right">{overruled(ds)}</td>
+                    <td className="py-0.5 pl-4 text-right">{ds.length}</td>
+                    <td className="py-0.5 pl-4 text-right">{count(ds, "RefusedStale") + count(ds, "RefusedWide")}</td>
+                    <td className="py-0.5 pl-4 text-right">{overruled(ds)}</td>
                   </tr>
                 );
               })}
@@ -230,65 +230,110 @@ async function Totals({ searchParams }: { searchParams: Promise<Record<string, s
 
 const LOG_LIMIT = 40;
 
-/** Refusals and overruled readings, newest first; a run of identical ones is one entry. */
+/** Disagreements first, all of them; refusals for stale readings, which are routine on the strict deployment, folded below. */
 function Log({ entries, range }: { entries: Streak[]; range: Range }) {
-  const shown = entries.slice(0, LOG_LIMIT);
+  const apart = entries.filter((s) => s.verdict !== "RefusedStale");
+  const stale = entries.filter((s) => s.verdict === "RefusedStale");
+  const staleCount = stale.reduce((n, s) => n + s.count, 0);
+  const shownStale = stale.slice(0, LOG_LIMIT);
   return (
     <section aria-labelledby="log" className="mt-16 border-t border-divider pt-8">
       <h2 id="log" className="font-display text-h2 font-bold uppercase wdth-display">
         What was refused or overruled
       </h2>
-      <p className="mt-2 max-w-[70ch] text-body text-text-muted">
+      <p className="mt-2 max-w-measure text-body text-text-muted">
         {entries.length === 0
           ? `Nothing was refused or overruled in the last ${RANGE_WORD[range]}: every decision agreed with all fresh readings.`
-          : `Newest first. Decisions in a row with the same verdict and the same three readings' states, with no gap in the record between them, are one entry${
-              entries.length > LOG_LIMIT ? `; the ${LOG_LIMIT} most recent of ${entries.length} are shown, and the strips above hold every one` : ""
-            }.`}
+          : "Newest first. Decisions in a row with the same verdict and the same three readings' states, with no gap in the record between them, are one entry."}
       </p>
-      {shown.length > 0 && (
-        <ol className="mt-6 border-t border-divider">
-          {shown.map((s) => {
-            const tone = s.verdict === "Agreed" ? "wide" : VERDICT_TONE[s.verdict];
-            const what = s.verdict === "Agreed" ? "Agreed, one reading overruled" : VERDICT_WORD[s.verdict];
-            return (
-              <li
-                key={`${s.instance}-${s.asset}-${s.last.tx}`}
-                className="grid gap-x-6 gap-y-2 border-b border-divider py-4 md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-baseline"
-              >
-                <p className="font-mono text-small wdth-data">
-                  {utcTime(s.last.at)}
-                  <span className="block text-label text-text-muted">
-                    {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(s.last.at * 1000))}
-                    {s.count > 1 && ` · ${s.count} in a row since ${utcTime(s.first.at).replace(" UTC", "")}`}
-                  </span>
-                </p>
-                <p className={`inline-flex items-center gap-2 font-mono text-body uppercase wdth-data ${TEXT[tone]}`}>
-                  <StateMark tone={tone} />
-                  <span>
-                    {s.asset} · {what}
-                    <span className="block text-label normal-case text-text-muted">{INSTANCE[s.instance].name} deployment</span>
-                  </span>
-                </p>
-                <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-small wdth-data">
-                  {NETWORKS.map((n, i) => (
-                    <span key={n} className={`inline-flex items-center gap-1.5 ${TEXT[LEG_TONE[s.statuses[i]]]}`}>
-                      <StateMark tone={LEG_TONE[s.statuses[i]]} size={7} />
-                      <span className="text-text-muted">{NETWORK_NAME[n]}</span> {LEG_WORD[s.statuses[i]].toLowerCase()}
-                    </span>
-                  ))}
-                </p>
-                <a
-                  className="inline-flex min-h-11 items-center font-mono text-label uppercase wdth-data underline decoration-border underline-offset-4 hover:text-text"
-                  href={`${net.explorer}/tx/${s.last.tx}`}
-                >
-                  Transaction {s.last.tx.slice(0, 8)}…
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+      {entries.length > 0 && (
+        <>
+          <h3 className="mt-8 font-mono text-label uppercase wdth-data text-text-muted">
+            Where the networks disagreed · {apart.length} {apart.length === 1 ? "entry" : "entries"}
+          </h3>
+          {apart.length === 0 ? (
+            <p className="mt-2 max-w-measure text-body text-text-muted">
+              No disagreement in the last {RANGE_WORD[range]}: every refusal below was for readings that were too old.
+            </p>
+          ) : (
+            <ol className="mt-3 border-t border-divider">
+              {apart.map((s) => (
+                <Entry key={`${s.instance}-${s.asset}-${s.last.tx}`} s={s} />
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+      {stale.length > 0 && (
+        <details className="group mt-8">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-mono text-label uppercase wdth-data text-text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="inline-block transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none">▸</span>
+            Refused because readings were too old · {staleCount} {staleCount === 1 ? "decision" : "decisions"} in {stale.length}{" "}
+            {stale.length === 1 ? "entry" : "entries"}
+          </summary>
+          <p className="mt-2 max-w-measure text-body text-text-muted">
+            {staleByInstance(stale)}
+            {stale.length > LOG_LIMIT && ` The ${LOG_LIMIT} most recent are listed; the strips above hold every one.`}
+          </p>
+          <ol className="mt-3 border-t border-divider">
+            {shownStale.map((s) => (
+              <Entry key={`${s.instance}-${s.asset}-${s.last.tx}`} s={s} />
+            ))}
+          </ol>
+        </details>
       )}
     </section>
+  );
+}
+
+/** Who refused as stale, in words: the strict deployment's 10-minute windows make it the usual source. */
+function staleByInstance(stale: Streak[]): string {
+  const by = new Map<InstanceKey, number>();
+  for (const s of stale) by.set(s.instance, (by.get(s.instance) ?? 0) + s.count);
+  const parts = [...by.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${INSTANCE[k].name} deployment ${n}`);
+  const strictNote = by.has("strict")
+    ? " The strict deployment's 10-minute windows are shorter than two feeds' update rates, so it refuses this way by design."
+    : "";
+  return `By deployment: ${parts.join(", ")}.${strictNote}`;
+}
+
+function Entry({ s }: { s: Streak }) {
+  // Colour follows the verdict alone; the overruled reading carries its own mark in the readings column.
+  const tone = VERDICT_TONE[s.verdict];
+  const what = s.verdict === "Agreed" ? "Agreed, one reading overruled" : VERDICT_WORD[s.verdict];
+  return (
+    <li
+      className="grid gap-x-6 gap-y-2 border-b border-divider py-4 md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-baseline"
+    >
+      <p className="font-mono text-small wdth-data">
+        {utcTime(s.last.at)}
+        <span className="block text-label text-text-muted">
+          {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(s.last.at * 1000))}
+          {s.count > 1 && ` · ${s.count} in a row since ${utcTime(s.first.at).replace(" UTC", "")}`}
+        </span>
+      </p>
+      <p className={`inline-flex items-center gap-2 font-mono text-body uppercase wdth-data ${TEXT[tone]}`}>
+        <StateMark tone={tone} />
+        <span>
+          {s.asset} · {what}
+          <span className="block text-label normal-case text-text-muted">{INSTANCE[s.instance].name} deployment</span>
+        </span>
+      </p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-small wdth-data">
+        {NETWORKS.map((n, i) => (
+          <span key={n} className={`inline-flex items-center gap-1.5 ${TEXT[LEG_TONE[s.statuses[i]]]}`}>
+            <StateMark tone={LEG_TONE[s.statuses[i]]} size={7} />
+            <span className="text-text-muted">{NETWORK_NAME[n]}</span> {legWord(s.statuses[i], s.verdict).toLowerCase()}
+          </span>
+        ))}
+      </p>
+      <a
+        className="inline-flex min-h-11 items-center font-mono text-label uppercase wdth-data underline decoration-border underline-offset-4 hover:text-text"
+        href={`${net.explorer}/tx/${s.last.tx}`}
+      >
+        Transaction {s.last.tx.slice(0, 8)}…
+      </a>
+    </li>
   );
 }
 

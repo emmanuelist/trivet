@@ -53,11 +53,14 @@ export default function Developers() {
       <h1 className="mt-3 max-w-[8.3em] pb-2 font-display md:max-w-[8.1em] xl:max-w-[7.7em] text-display font-bold uppercase wdth-display text-balance">
         One address in a pool&rsquo;s oracle slot.
       </h1>
-      <p className="mt-4 max-w-[62ch] text-lede text-pretty text-text-muted">
+      <p className="mt-4 max-w-measure text-lede text-pretty text-text-muted">
         Trivet answers the two calls a Blend pool makes of its oracle. It returns a price only when at least two of
         Reflector, RedStone and Chainlink are fresh and agree; otherwise it returns nothing, and the pool reverts the
         borrow.
       </p>
+      <div className="mt-6 max-w-[44rem]">
+        <Command label="Trivet on testnet, the address to pass as --oracle">{net.trivet}</Command>
+      </div>
 
       <div className="mt-12 grid gap-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-16">
         <nav aria-label="On this page" className="hidden lg:block">
@@ -178,7 +181,7 @@ export default function Developers() {
           </Section>
 
           <Section id="limits" n={7} title="Limits">
-            <ul className="grid max-w-[62ch] list-disc gap-2 pl-5 text-body text-pretty text-text-muted marker:text-text-muted">
+            <ul className="grid max-w-measure list-disc gap-2 pl-5 text-body text-pretty text-text-muted marker:text-text-muted">
               <li>Testnet only, and not audited.</li>
               <li>
                 Four assets: XLM, BTC, ETH and USDC. A new asset, window or tolerance means a new deployment, and a pool
@@ -229,7 +232,7 @@ function Section({ id, n, title, children }: { id: string; n: number; title: str
 }
 
 function Prose({ children }: { children: React.ReactNode }) {
-  return <p className="max-w-[62ch] text-body text-pretty text-text-muted">{children}</p>;
+  return <p className="max-w-measure text-body text-pretty text-text-muted">{children}</p>;
 }
 
 function Code({ children }: { children: string }) {

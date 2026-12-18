@@ -7,7 +7,7 @@
       "detail": "ReplayFeed begins the four recorded rounds on XLM",
       "tx": "3e2d6c87a13d1026d71a19f76aeb65da623fa52082551e180af721991301d5c2",
       "ledger": 6290975,
-      "tone": "leg"
+      "tone": "none"
     },
     {
       "what": "Trivet overrules the jump",
@@ -21,14 +21,19 @@
       "detail": "Against 2,000 XLM, priced at 11.5597 USD by ReplayFeed alone",
       "tx": "662c114110afee07ee26ab3ab1dcb05a4388adabac1e2ffac7ac78e3500a6d24",
       "ledger": 6291008,
-      "tone": "wide"
+      "tone": "none"
     },
     {
       "what": "Trivet pool: the same borrow fails",
       "detail": "Blend's health check, on Trivet's price, rejects it: InvalidHf (#1205)",
       "tx": "ff8683c9e798fc592dc8c763839845ea7f45b9199fe7d0c9775c66c7c18b96d7",
       "ledger": 6291010,
-      "tone": "agreed"
+      "tone": "none"
     }
-  ]
+  ],
+  "collateral": {
+    "xlm": 2000,
+    "oneFeedUsd": "11.5597",
+    "agreedUsd": "0.114281"
+  }
 }

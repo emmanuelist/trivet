@@ -13,16 +13,19 @@ export function Masthead() {
           className="flex min-h-11 min-w-11 items-center gap-2 pr-3 font-display text-h3 font-bold uppercase wdth-display sm:pr-5"
         >
           <Mark className="size-6 shrink-0" />
-          {/* Under 360 px the mark alone stands for the name; screen readers still hear it. */}
+          {/* Under 420 px the mark alone stands for the name; screen readers still hear it. */}
           <span className="max-[419px]:sr-only">Trivet</span>
         </Link>
-        <NavLink href="/" section="/level/">Level</NavLink>
+        {/* Under 768 px the mark is the way to the level, so its link gives way to Developers. */}
+        <NavLink href="/" section="/level/" className="hidden md:flex">
+          Level
+        </NavLink>
         <NavLink href="/replay">Replay</NavLink>
         <NavLink href="/lab">Lab</NavLink>
         <NavLink href="/record">Record</NavLink>
-        {/* No room on a phone: there the footer carries it. */}
-        <NavLink href="/developers" className="hidden md:flex">
-          Developers
+        <NavLink href="/developers">
+          <span aria-hidden="true" className="md:hidden">Dev</span>
+          <span className="max-md:sr-only">Developers</span>
         </NavLink>
         <p className="ml-auto hidden items-center border-l border-divider pl-5 font-mono text-label uppercase wdth-data text-text-muted lg:flex">
           {net.network}

@@ -23,12 +23,20 @@ export const VERDICT_TONE: Record<Verdict, "agreed" | "wide" | "stale"> = {
 };
 
 export const LEG_WORD: Record<LegStatus, string> = {
-  Agrees: "Holds",
+  Agrees: "Agrees",
   Overruled: "Overruled",
   Stale: "Stale",
   Silent: "Silent",
   Alone: "Fresh, alone",
 };
+
+/**
+ * A leg's word in its decision. The contract marks both fresh readings of a wide refusal
+ * Overruled, but nothing is overruled when no price is given: there they are "Apart".
+ */
+export function legWord(status: LegStatus, verdict?: Verdict): string {
+  return verdict === "RefusedWide" && status === "Overruled" ? "Apart" : LEG_WORD[status];
+}
 
 export type LegTone = "agreed" | "wide" | "stale" | "silent" | "leg";
 export const LEG_TONE: Record<LegStatus, LegTone> = {
@@ -55,7 +63,9 @@ export type LegView = Leg & {
   tone: LegTone;
 };
 
-export function legView(read: Pick<Read, "readAt" | "toleranceBps">, leg: Leg): LegView {
+type ReadContext = Pick<Read, "readAt" | "toleranceBps"> & { verdict?: Verdict };
+
+export function legView(read: ReadContext, leg: Leg): LegView {
   const tol = read.toleranceBps;
   const raw = leg.deviationBps === null ? null : leg.deviationBps / (tol * SPAN);
   const x = raw === null ? null : Math.max(-1, Math.min(1, raw));
@@ -69,16 +79,46 @@ export function legView(read: Pick<Read, "readAt" | "toleranceBps">, leg: Leg): 
     ageS,
     used: ageS === null ? null : Math.min(1, ageS / leg.windowS),
     priceText: has ? priceParts(leg.price).full : null,
-    deviationText: leg.deviationBps === null ? null : pct(leg.deviationBps),
+    // A stale or silent reading is not compared with anything, so it has no distance to show.
+    deviationText: leg.deviationBps === null || !COMPARED.includes(leg.status) ? null : pct(leg.deviationBps),
     ageText: ageS === null ? null : duration(ageS),
     windowText: duration(leg.windowS),
-    word: LEG_WORD[leg.status],
+    word: legWord(leg.status, read.verdict),
     tone: LEG_TONE[leg.status],
   };
 }
 
+const COMPARED: LegStatus[] = ["Agrees", "Overruled", "Alone"];
+
+/**
+ * Every leg of one decision. In a wide refusal between two fresh readings, each one's distance
+ * from their midpoint says little (the honest one looks as far off as the wrong one), so both show
+ * how far apart the two are instead.
+ */
+export function legViews(read: ReadContext, legs: Leg[]): LegView[] {
+  const views = legs.map((l) => legView(read, l));
+  const fresh = views.filter((l) => l.status === "Overruled");
+  if (read.verdict === "RefusedWide" && fresh.length === 2) {
+    const [a, b] = fresh.map((l) => Number(l.price)).sort((x, y) => x - y);
+    const r = b / a;
+    const apart = r >= 2 ? `×${r.toLocaleString("en-US", { maximumFractionDigits: 1 })} apart` : `${((r - 1) * 100).toFixed(2)}% apart`;
+    for (const l of fresh) l.deviationText = a > 0 ? apart : null;
+  }
+  return views;
+}
+
+/**
+ * How many readings counted, said so it fits the verdict. On a wide refusal the contract still marks the
+ * median reading as within tolerance of itself, so "1 of 3 agree" would be true and misleading.
+ */
+export function countText(verdict: Read["verdict"], statuses: readonly string[]): string {
+  if (verdict === "Agreed") return `${statuses.filter((x) => x === "Agrees").length} of 3 agree`;
+  if (verdict === "RefusedWide") return "No two agree";
+  return `${statuses.filter((x) => x !== "Stale" && x !== "Silent").length} of 3 fresh · needs 2`;
+}
+
 export function view(read: Read) {
-  const legs = read.legs.map((l) => legView(read, l));
+  const legs = legViews(read, read.legs);
   const holding = legs.filter((l) => l.status === "Agrees");
   const xs = holding.map((l) => l.x ?? 0);
   const agreed = read.verdict === "Agreed";
@@ -88,6 +128,7 @@ export function view(read: Read) {
     byReading: [...legs].sort((a, b) => (a.x ?? 9) - (b.x ?? 9)),
     agreed,
     nAgree: holding.length,
+    countText: countText(read.verdict, legs.map((l) => l.status)),
     bubble: agreed ? { from: Math.min(...xs), to: Math.max(...xs) } : null,
     price: agreed ? priceParts(read.price) : null,
     verdictWord: VERDICT_WORD[read.verdict],

@@ -67,6 +67,10 @@
 
 @theme {
   /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
+  /* Reading measure: about 70 characters of Bricolage at any size (0.46 em a character). In em,
+     not ch: Bricolage's "0" is wide, so 70ch held about 96 characters, and ch follows whichever
+     font is loaded. */
+  --container-measure: 32em;
   /* Each family is followed by a fallback sized to break lines where it will (see below). */
   --font-display: var(--font-bricolage), "Trivet Display Fallback", "Trivet Display Fallback Arial", sans-serif;
   --font-sans: var(--font-bricolage), "Trivet Text Fallback", sans-serif;

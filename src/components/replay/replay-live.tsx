@@ -91,7 +91,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
         <h2 id="replay-down" className="font-display text-h2 font-bold uppercase wdth-display">
           Testnet did not answer
         </h2>
-        <p className="mt-3 max-w-[65ch] text-body text-text-muted">
+        <p className="mt-3 max-w-measure text-body text-text-muted">
           The replay could not be read at {failedAt?.slice(11, 16)} UTC. This page tries again every 30 seconds; the
           contracts are on the explorer meanwhile.
         </p>
@@ -138,10 +138,10 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
                   : `Replaying round ${(round ?? 0) + 1} of 4`
                 : "No replay running"}
             </h2>
-            <p className="mt-1 max-w-[60ch] text-small text-text-muted">
+            <p className="mt-1 max-w-measure text-small text-text-muted">
               {running
                 ? `Held until ${utcTime(ends ?? 0)} (${duration(left)} left). Anyone can watch; only one replay runs at a time.`
-                : "ReplayFeed is passing Reflector's XLM price through unchanged. Start the replay to send it the four recorded rounds, one a minute."}
+                : `ReplayFeed is passing Reflector's XLM price through unchanged. Starting the replay sends one testnet transaction: the four recorded rounds follow ${duration(v.step)} apart, so the 100.94× round arrives ${duration(v.step * 2)} in, and the feed then holds it for ${duration(v.hold)}, for everyone.`}
             </p>
           </div>
           <button
@@ -155,7 +155,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
         </div>
 
         {play && (
-          <p role="status" className={`mt-3 font-mono text-label wdth-data ${play.ok ? "text-agreed" : "text-stale"}`}>
+          <p role="status" className={`mt-3 font-mono text-label wdth-data ${play.ok ? "text-text" : "text-danger"}`}>
             {play.ok ? (
               <>
                 Started in ledger {play.ledger.toLocaleString("en-US")} ·{" "}
@@ -164,7 +164,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
                 </a>
               </>
             ) : (
-              play.message
+              <>Not started: {play.message}</>
             )}
           </p>
         )}

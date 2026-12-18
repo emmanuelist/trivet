@@ -78,7 +78,7 @@ async function AssetBody({ params }: { params: Promise<{ asset: string }> }) {
             Every asset and deployment
           </Link>
         </div>
-        <p className="mt-1 mb-5 max-w-[70ch] text-body text-pretty text-text-muted">
+        <p className="mt-1 mb-5 max-w-measure text-body text-pretty text-text-muted">
           Every decision the standard deployment made for {a.code}, read back from its events. A tall mark is a refusal.
         </p>
         <Suspense fallback={<div className="h-[9rem] border border-divider" aria-hidden="true" />}>
@@ -119,7 +119,7 @@ async function Rules({ code, priced }: { code: AssetCode; priced: string }) {
       <h2 id="rules" className="font-display text-h3 font-bold uppercase wdth-display">
         The rules it is held to
       </h2>
-      <p className="mt-2 max-w-[60ch] text-body text-pretty text-text-muted">
+      <p className="mt-2 max-w-measure text-body text-pretty text-text-muted">
         Fixed when the contract was deployed: no admin key, no setter. A different rule would be a different contract.
       </p>
       <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 font-mono [&_dd]:min-h-11 [&_dt]:flex [&_dt]:min-h-11 [&_dt]:items-center text-small wdth-data">

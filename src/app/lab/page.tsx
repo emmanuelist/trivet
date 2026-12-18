@@ -21,9 +21,10 @@ export default async function LabPage() {
 
   return (
     <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
-      <p role="note" className="border-2 border-stale px-4 py-3 font-mono text-small uppercase wdth-data text-stale">
-        Simulated, on purpose · the readings are yours · the rule is Trivet&rsquo;s own, compiled from the contract&rsquo;s
-        source and run in this browser · nothing is sent
+      <p role="note" className="border border-border bg-surface-raised px-4 py-3 text-small text-pretty text-text-muted">
+        <span className="mr-2 font-mono uppercase wdth-data text-text">Simulated, on purpose</span>
+        The readings are yours. The rule is Trivet&rsquo;s own, compiled from the contract&rsquo;s source and run in this
+        browser. Nothing is sent.
       </p>
       <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] lg:gap-x-16">
         <div>
@@ -32,7 +33,7 @@ export default async function LabPage() {
             Can the level be tipped?
           </h1>
         </div>
-        <p className="max-w-[60ch] self-end text-lede text-pretty text-text-muted">
+        <p className="max-w-measure self-end text-lede text-pretty text-text-muted">
           Move any network&rsquo;s price, let it go stale, or silence it. Trivet answers as the deployed contract would, and a
           pool priced by one feed answers beside it.
         </p>

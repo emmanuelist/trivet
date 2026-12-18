@@ -72,10 +72,13 @@ export function LevelElevation({
   read,
   afterPrice,
   footer,
+  tag,
 }: {
   read: Read;
   afterPrice?: React.ReactNode;
   footer?: React.ReactNode;
+  /** A word set beside the verdict, such as the Lab's "Simulated", so a computed level never passes for a read one. */
+  tag?: string;
 }) {
   const v = view(read);
   const mark = INNER / SPAN;
@@ -85,7 +88,14 @@ export function LevelElevation({
         The level for {read.asset}
       </h2>
       <div className="flex flex-col items-start gap-4">
-        <VerdictChip tone={v.tone} word={v.verdictWord} nAgree={v.nAgree} />
+        <div className="flex flex-wrap items-center gap-2">
+          {tag && (
+            <span className="border border-dashed border-border px-3 py-1.5 font-mono text-small uppercase wdth-data tracking-wide text-text-muted">
+              {tag}
+            </span>
+          )}
+          <VerdictChip tone={v.tone} word={v.verdictWord} count={v.countText} />
+        </div>
         <PriceFigure price={v.price} asset={read.asset} className="text-[clamp(3.5rem,2.4rem+4.5vw,6.5rem)]" />
       </div>
       {afterPrice}

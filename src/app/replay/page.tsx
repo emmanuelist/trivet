@@ -25,28 +25,41 @@ async function Live() {
 /** The result, as written to testnet: what each pool did with the same borrow at 100.94× the price. */
 function Outcome() {
   const [, decided, lent, failed] = record.steps;
+  const c = record.collateral;
+  const usd = (price: string) =>
+    new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(c.xlm * Number(price));
   const link = "inline-flex min-h-11 items-center font-mono text-label uppercase wdth-data underline decoration-border underline-offset-4 hover:text-text";
   return (
     <section aria-labelledby="outcome" className="border border-divider bg-surface-raised p-5 sm:p-6">
-      <h2 id="outcome" className="font-mono text-label uppercase wdth-data text-text-muted">
+      <h2 id="outcome" className="font-mono text-label uppercase wdth-data text-balance text-text-muted">
         On chain, {record.date} · the same 5,000 USDC borrow against 2,000 XLM
       </h2>
       <div className="mt-5 grid grid-cols-2 gap-4 sm:gap-6">
-        <div className="border-t-2 border-wide pt-3">
-          <p className="font-mono text-label uppercase wdth-data text-wide">One feed</p>
-          <p className="mt-2 font-display text-h2 font-bold uppercase wdth-display text-wide sm:text-h1">5,000 USDC</p>
+        {/* Outcomes are plain numbers named in words: lime and pink stay Trivet's verdicts. */}
+        <div className="border-t-2 border-border pt-3">
+          <p className="font-mono text-label uppercase wdth-data text-text-muted">One feed</p>
+          <p className="mt-2 font-display text-h2 font-bold uppercase wdth-display sm:text-h1">5,000 USDC</p>
           <p className="font-mono text-small uppercase wdth-data">lent</p>
-          <p className="mt-2 hidden text-small text-pretty text-text-muted sm:block">{lent.detail}.</p>
+          <p className="mt-2 font-mono text-label uppercase wdth-data text-text-muted">
+            on {c.xlm.toLocaleString("en-US")} XLM worth {usd(c.agreedUsd)} USD
+          </p>
+          <p className="mt-2 hidden text-small text-pretty text-text-muted sm:block">
+            ReplayFeed alone valued the collateral at {usd(c.oneFeedUsd)} USD, at {c.oneFeedUsd} USD an XLM.
+          </p>
           <a className={link} href={`${net.explorer}/tx/${lent.tx}`}>
             Transaction {lent.tx.slice(0, 8)}…
           </a>
         </div>
-        <div className="border-t-2 border-agreed pt-3">
-          <p className="font-mono text-label uppercase wdth-data text-agreed">Trivet</p>
-          <p className="mt-2 font-display text-h2 font-bold uppercase wdth-display text-agreed sm:text-h1">0 USDC</p>
+        <div className="border-t-2 border-border pt-3">
+          <p className="font-mono text-label uppercase wdth-data text-text-muted">Trivet</p>
+          <p className="mt-2 font-display text-h2 font-bold uppercase wdth-display sm:text-h1">0 USDC</p>
           <p className="font-mono text-small uppercase wdth-data">lent: the borrow reverted</p>
+          <p className="mt-2 inline-flex items-center gap-2 font-mono text-label uppercase wdth-data text-agreed">
+            <StateMark tone="agreed" size={8} />
+            Agreed at {c.agreedUsd} · jump overruled
+          </p>
           <p className="mt-2 hidden text-small text-pretty text-text-muted sm:block">
-            Trivet overruled the jump and kept 0.114281 USD from RedStone and Chainlink; Blend&rsquo;s health check
+            RedStone and Chainlink agreed and Reflector&rsquo;s slot was overruled; on that price Blend&rsquo;s health check
             rejected the borrow (InvalidHf).
           </p>
           <span className="flex flex-wrap gap-x-4">
@@ -93,7 +106,7 @@ export default function ReplayPage() {
           </a>
         </div>
         <div className="lg:col-start-1 lg:row-start-2">
-          <p className="max-w-[60ch] text-lede text-pretty text-text-muted">
+          <p className="max-w-measure text-lede text-pretty text-text-muted">
             On 22 Feb 2026 a Blend pool on mainnet priced its collateral with one feed. Reflector reported USTRY at 106.74
             USD, about 100.94 times its price ten minutes earlier, and the pool paid out 1,000,196.70 USDC and
             61,249,278.31 XLM against it in two transactions.
@@ -101,7 +114,7 @@ export default function ReplayPage() {
         </div>
       </div>
 
-      <p className="mt-10 max-w-[90ch] border-l-2 border-border pl-4 text-body text-pretty text-text-muted">
+      <p className="mt-10 max-w-measure border-l-2 border-border pl-4 text-body text-pretty text-text-muted">
         <strong className="font-semibold text-text">ReplayFeed is a stand-in feed we deployed on testnet.</strong> It
         passes Reflector&rsquo;s prices through, and when the replay is started it applies those four recorded rounds to
         XLM. Two pools read it: one directly, and one through Trivet, where it takes Reflector&rsquo;s place beside
@@ -124,7 +137,7 @@ export default function ReplayPage() {
         <h2 id="recorded" className="font-display text-h2 font-bold uppercase wdth-display">
           Four transactions, in order
         </h2>
-        <p className="mt-2 max-w-[65ch] text-body text-text-muted">
+        <p className="mt-2 max-w-measure text-body text-text-muted">
           The replay as it was run and written to testnet on {record.date}, from the first round to the refused borrow.
         </p>
         <ol className="mt-6 grid gap-px bg-divider sm:grid-cols-2 lg:grid-cols-4">
@@ -133,8 +146,11 @@ export default function ReplayPage() {
               <p className="font-mono text-label uppercase wdth-data text-text-muted">
                 {String(i + 1).padStart(2, "0")} · ledger {s.ledger.toLocaleString("en-US")}
               </p>
-              <h3 className={`mt-2 flex items-start gap-2 font-sans text-body font-semibold ${TEXT[s.tone as "leg" | "agreed" | "wide"]}`}>
-                <StateMark tone={s.tone as "leg" | "agreed" | "wide"} className="mt-1.5" />
+              {/* Only a step that is Trivet's own decision carries a state mark. */}
+              <h3
+                className={`mt-2 flex items-start gap-2 font-sans text-body font-semibold ${s.tone === "agreed" ? TEXT.agreed : ""}`}
+              >
+                {s.tone === "agreed" && <StateMark tone="agreed" className="mt-1.5" />}
                 {s.what}
               </h3>
               <p className="mt-1 text-small text-text-muted">{s.detail}</p>
