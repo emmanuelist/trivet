@@ -203,7 +203,8 @@ export function Lab({ seed }: { seed: LabSeed }) {
                   aria-label={`${NETWORK_NAME[n]} returns nothing`}
                   checked={state[i].silent}
                   onChange={(e) => set(i, { silent: e.target.checked })}
-                  className="size-5 accent-[var(--color-text)]"
+                  // Drawn with the level's own SILENT mark, a dashed circle, so the box reads as part of the instrument.
+                  className="grid size-6 shrink-0 cursor-pointer appearance-none place-content-center border border-border bg-surface transition-colors duration-150 before:size-3 before:rounded-full before:border-[1.5px] before:border-dashed before:border-silent before:opacity-0 before:content-[''] checked:border-silent checked:bg-surface-raised checked:before:opacity-100 motion-reduce:transition-none"
                 />
                 Returns nothing
               </label>

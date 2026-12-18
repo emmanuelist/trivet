@@ -258,6 +258,13 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
             · drawn from the event Trivet emitted. Start a replay to watch it happen live.
           </p>
         )}
+        {rec && single && (
+          <p className="-mt-4 mb-8 max-w-measure text-body text-pretty text-text-muted">
+            At this round ReplayFeed multiplies Reflector&rsquo;s live XLM price by 100.94, the jump Reflector&rsquo;s USTRY price
+            made on 22 Feb. Reflector&rsquo;s own price sat slightly apart from the price the other two agreed on, so the one
+            feed&rsquo;s reading came to {(toNumber(single.price) / toNumber(trivet.price)).toFixed(2)}× Trivet&rsquo;s price.
+          </p>
+        )}
         {/* Under 1024 px the two pools stack far apart; this pair keeps them side by side. */}
         <dl className="mb-10 grid grid-cols-2 gap-px border border-divider bg-divider lg:hidden" aria-label="The two pools side by side">
           {[
@@ -290,7 +297,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
               className={`mt-6 inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-small uppercase wdth-data ${poisoned ? "border-wide text-wide" : "border-leg text-leg"}`}
             >
               <StateMark tone={poisoned ? "wide" : "leg"} />
-              {poisoned ? `${(toNumber(single!.price) / toNumber(trivet.price)).toFixed(2)}× the agreed price` : "passing Reflector through"}
+              {poisoned ? `${(toNumber(single!.price) / toNumber(trivet.price)).toFixed(2)}× Trivet’s price` : "passing Reflector through"}
             </p>
             <PriceFigure
               price={single ? priceParts(single.price) : null}
@@ -339,7 +346,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
             </header>
             <div className="mt-6">
               <LevelElevation
-                read={trivet}
+                read={{ ...trivet, legNames: { reflector: "ReplayFeed (Reflector’s slot)" } }}
                 afterPrice={
                   rec ? (
                     <Worth price={trivet.price} tone="agreed" />

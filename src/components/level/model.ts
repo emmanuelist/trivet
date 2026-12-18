@@ -6,7 +6,7 @@ import type { Leg, LegStatus, LevelRead, Verdict } from "@/lib/trivet-types";
 import { NETWORK_NAME } from "@/lib/trivet-types";
 import { duration, pct, priceParts } from "@/lib/format";
 
-export type Read = Extract<LevelRead, { ok: true }>;
+export type Read = Extract<LevelRead, { ok: true }> & { legNames?: Partial<Record<Leg["network"], string>> };
 
 /** The vial shows ±SPAN tolerances; the marks sit at ±1 tolerance, i.e. at ±1/SPAN of the half-width. */
 export const SPAN = 2.5;
@@ -64,7 +64,11 @@ export type LegView = Leg & {
   tone: LegTone;
 };
 
-type ReadContext = Pick<Read, "readAt" | "toleranceBps"> & { verdict?: Verdict };
+type ReadContext = Pick<Read, "readAt" | "toleranceBps"> & {
+  verdict?: Verdict;
+  /** A name to show for a network's slot, when that slot holds a stand-in, such as ReplayFeed. */
+  legNames?: Partial<Record<Leg["network"], string>>;
+};
 
 export function legView(read: ReadContext, leg: Leg): LegView {
   const tol = read.toleranceBps;
@@ -74,7 +78,7 @@ export function legView(read: ReadContext, leg: Leg): LegView {
   const ageS = has ? Math.max(0, read.readAt - leg.timestamp) : null;
   return {
     ...leg,
-    name: NETWORK_NAME[leg.network],
+    name: read.legNames?.[leg.network] ?? NETWORK_NAME[leg.network],
     x,
     offScale: raw !== null && Math.abs(raw) > 1,
     ageS,
