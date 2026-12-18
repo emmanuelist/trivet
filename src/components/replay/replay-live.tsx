@@ -10,6 +10,7 @@ import { startReplay, type PlayResult } from "@/app/replay/actions";
 import { PRIMARY } from "@/components/action";
 import { LevelElevation } from "@/components/level/level-elevation";
 import { LevelSingle } from "@/components/level/level-single";
+import { VERDICT_TONE } from "@/components/level/model";
 import { PriceFigure, StateMark } from "@/components/level/parts";
 import { duration, priceParts, toNumber, utcDateTime, utcTime } from "@/lib/format";
 import { deviationBps, FRESH, median } from "@/lib/legs";
@@ -257,6 +258,24 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
             · drawn from the event Trivet emitted. Start a replay to watch it happen live.
           </p>
         )}
+        {/* Under 1024 px the two pools stack far apart; this pair keeps them side by side. */}
+        <dl className="mb-10 grid grid-cols-2 gap-px border border-divider bg-divider lg:hidden" aria-label="The two pools side by side">
+          {[
+            { name: "One feed", price: single?.price ?? null, tone: poisoned ? "wide" : "leg" },
+            { name: "Trivet", price: trivet.verdict === "Agreed" ? trivet.price : null, tone: VERDICT_TONE[trivet.verdict] },
+          ].map((p) => (
+            <div key={p.name} className="bg-surface p-3">
+              <dt className="font-mono text-label uppercase wdth-data text-text-muted">{p.name}</dt>
+              <dd className={`mt-1 inline-flex items-center gap-1.5 font-mono text-body wdth-data ${p.tone === "wide" ? "text-wide" : "text-text"}`}>
+                <StateMark tone={p.tone as "wide" | "leg" | "agreed" | "stale"} size={8} />
+                {p.price ? priceParts(p.price).full : "no price"}
+              </dd>
+              <dd className="mt-1 font-mono text-label wdth-data text-text-muted">
+                {p.price ? `2,000 XLM = ${usd.format(COLLATERAL_XLM * toNumber(p.price))} USD` : "the borrow reverts"}
+              </dd>
+            </div>
+          ))}
+        </dl>
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <article aria-labelledby="pool-single" className="min-w-0">
             <header className="border-b border-divider pb-3">

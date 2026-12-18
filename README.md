@@ -4,9 +4,13 @@
 
 Live app: <https://trivet-eight.vercel.app> · Network: Stellar testnet · Status: contract, Blend pools, recorder and app live on testnet (home, a level for each of four assets, Replay, Lab, Record, Developers), see [Status](#status)
 
+![Trivet's home page: the claim, and the live XLM level with Reflector, RedStone and Chainlink agreeing within the ±0.50% marks](docs/images/home.png)
+
+_The home page on 18 Dec 2026, read live from testnet._
+
 **Check it in a minute:** at the replayed 100.94× price, the pool priced by one feed [lent 5,000 USDC](https://stellar.expert/explorer/testnet/tx/662c114110afee07ee26ab3ab1dcb05a4388adabac1e2ffac7ac78e3500a6d24); the same borrow from the pool priced by Trivet [failed](https://stellar.expert/explorer/testnet/tx/ff8683c9e798fc592dc8c763839845ea7f45b9199fe7d0c9775c66c7c18b96d7), because [Trivet overruled the jump](https://stellar.expert/explorer/testnet/tx/151e82d571d24b2b89299ca386fb196abd60856dcf08ca0e65918e45c923d702). Raw captures of each are in [`docs/evidence/`](docs/evidence/), so they outlast a testnet reset.
 
-**Scope:** Trivet prices only the assets it was deployed with, each read from all three networks: here XLM, BTC, ETH and USDC. For any other asset it returns no price, so a pool cannot lend against it. The 22 Feb attack was on USTRY, a thinly traded asset; the replay applies its recorded move to XLM, which all three networks quote. See [Limits](#limits).
+**Scope:** Trivet prices only the assets it was deployed with, each read from all three networks: here XLM, BTC, ETH and USDC. For any other asset it returns no price, so a pool cannot lend against it: `lastprice` for USTRY returns `null` ([E-028](docs/EVIDENCE.md)). The 22 Feb attack was on USTRY, a thinly traded asset; the replay applies its recorded move to XLM, which all three networks quote. See [Limits](#limits).
 
 ## The problem
 
@@ -34,6 +38,10 @@ Trivet is one Soroban contract that a Blend pool uses as its oracle, through the
 The sources, windows and tolerances are fixed when the contract is deployed. There is no admin key; a different configuration is a different contract at a different address. Every price and every refusal is emitted as an event with all three readings.
 
 The windows and tolerances come from five days of logged readings of the three testnet feeds. The reasoning and the numbers are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-003).
+
+### Why not Blend's oracle aggregator
+
+Blend publishes an [oracle aggregator](https://github.com/blend-capital/oracle-aggregator) for pools. It reads one source per asset, and its optional `max_dev` check [compares the latest round with the round before it](https://github.com/blend-capital/oracle-aggregator/blob/b97e0a83283e585ca92016c9388320f210268cf1/src/price_data.rs#L24-L49) from that same source. On 22 Feb the source's two latest rounds were both 100.94× the earlier ones ([E-016](docs/EVIDENCE.md)), so they differed from each other by nothing and that check would have passed the jump ([E-028](docs/EVIDENCE.md)). Trivet compares three separately operated networks at the same moment, so a jump held for any number of rounds is still one reading against two; on testnet the replay holds it for 30 minutes and Trivet [overruled it](https://stellar.expert/explorer/testnet/tx/151e82d571d24b2b89299ca386fb196abd60856dcf08ca0e65918e45c923d702).
 
 ## Status
 
@@ -88,6 +96,10 @@ stellar contract build
 
 [emmanuelist](https://github.com/emmanuelist), solo, for Stellar Hacks: Full Orbit (December 2026).
 
+## Licence
+
+MIT, in [`LICENSE`](LICENSE).
+
 ## Project documents
 
 | File | What it holds |
@@ -99,6 +111,8 @@ stellar contract build
 ## Limits
 
 - Testnet only. Not audited.
-- Trivet protects only assets that three separately operated networks publish. A long-tail asset like USTRY, the one attacked on 22 Feb, can be priced by Trivet only once two other independent networks publish it; until then Trivet returns no price for it, which keeps it out of a Trivet-priced pool rather than pricing it safely.
+- Trivet can price an asset only if at least two of its three networks publish it. A long-tail asset like USTRY, the one attacked on 22 Feb, needs a second independent network beside Reflector before Trivet can price it; until then Trivet returns no price for it, which keeps it out of a Trivet-priced pool rather than pricing it safely.
+- Freshness windows are hours on the standard deployment (for XLM: Reflector 15 min, RedStone 5 h, Chainlink 6 h; each asset's are on its level page), because on testnet RedStone and Chainlink publish when the price moves rather than on a clock. Blend's aggregator allows 6 to 60 minutes. Two readings hours old can still agree and set the price. The strict deployment holds every window to 10 minutes and refuses far more often: it priced 13 of 77 decisions in the measured week against 79 of 79 for the standard one ([E-024](docs/EVIDENCE.md)).
+- The contract's storage lives about 120 days from its last extension. Every `record` call extends it; the recorder calls `record` every 15 minutes, and anyone can call it. `lastprice`, the call a borrow makes, does not extend it.
 - Agreement is not truth. The three networks are separately operated, but they can draw on the same exchanges.
 - A refused price blocks liquidations as well as borrows. Requiring two of three, not three of three, keeps a price available when one network stalls.

@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.91"
 description = "Trivet's aggregation rule (trivet/src/aggregate.rs, included unchanged) compiled for the browser, for the Lab page."
+license = "MIT"
 publish = false
 
 [lib]

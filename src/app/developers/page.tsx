@@ -44,6 +44,11 @@ const READ = `stellar contract invoke --network testnet --send=no \\
   --id ${net.trivet} \\
   -- lastprice --asset '{"Stellar":"${net.assets.XLM}"}'`;
 
+const UNPRICED = `stellar contract invoke --network testnet --send=no \\
+  --source-account ${ZERO_KEY} \\
+  --id ${net.trivet} \\
+  -- lastprice --asset '{"Other":"USTRY"}'`;
+
 const MEASURE = `git clone ${REPO} && cd trivet && pnpm install && node scripts/measure.mjs`;
 
 export default function Developers() {
@@ -133,6 +138,11 @@ export default function Developers() {
             </Prose>
             <Command label="Read XLM with the Stellar CLI">{READ}</Command>
             <Prose>
+              An asset Trivet was not deployed with gets <Code>null</Code> too, so a pool cannot lend against it. USTRY,
+              the asset attacked on 22 Feb 2026, is one: Trivet can price an asset only if at least two of its three networks publish it.
+            </Prose>
+            <Command label="Read USTRY, which Trivet does not price">{UNPRICED}</Command>
+            <Prose>
               To measure the claim instead of reading one answer: the replay&rsquo;s two borrows, and how often each
               deployment priced or refused over the last seven days, from the chain. It also needs no keys.
             </Prose>
@@ -153,7 +163,7 @@ export default function Developers() {
               <Signature sig="topics: level, asset, verdict" note="verdict is Agreed, RefusedWide or RefusedStale." />
               <Signature
                 sig="data: price, timestamp, read_at, reflector, redstone, chainlink"
-                note="Each network is { price, status, timestamp }, in Trivet's 14 decimals and seconds; status is Agrees, Overruled, Stale, Silent or Alone."
+                note="Each network is { price, status, timestamp }, in Trivet's 14 decimals and seconds; status is Agrees, Overruled, Stale, Silent or Alone. In a wide refusal with two fresh readings, both are Overruled: neither was within tolerance of the other."
               />
             </dl>
           </Section>

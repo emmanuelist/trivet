@@ -1,0 +1,3 @@
+# 2026-12-18T14:22:36Z · stellar stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+$ stellar contract invoke --network testnet --send=no --source-account GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF --id CBVJ2MBUFB3OCTB6GSFOUKELKNYVBQMN2DX4LGLKNICSGBQ6YHTTTGEU -- lastprice --asset '{"Other":"USTRY"}'
+null

@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.91"
 description = "A SEP-40 price oracle for Stellar lending pools that answers only when two of three oracle networks agree."
+license = "MIT"
 publish = false
 
 [lib]

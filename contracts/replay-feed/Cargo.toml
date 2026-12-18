@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.91"
 description = "A disclosed stand-in price feed for Stellar testnet: passes Reflector through, and on request replays a recorded price jump on one asset."
+license = "MIT"
 publish = false
 
 [lib]
