@@ -50,7 +50,7 @@ export default function Developers() {
   return (
     <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
       <p className="font-mono text-label uppercase wdth-data text-text-muted">For developers</p>
-      <h1 className="mt-3 max-w-[18ch] pb-2 font-display text-display font-bold uppercase wdth-display text-balance">
+      <h1 className="mt-3 max-w-[8.3em] pb-2 font-display md:max-w-[8.1em] xl:max-w-[7.7em] text-display font-bold uppercase wdth-display text-balance">
         One address in a pool&rsquo;s oracle slot.
       </h1>
       <p className="mt-4 max-w-[62ch] text-lede text-pretty text-text-muted">

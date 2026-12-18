@@ -10,11 +10,68 @@
  * Contrast measured: every text and state colour is at least 7:1 on surface and surface-raised;
  * border is at least 3:1. Re-measure whenever a value changes.
  */
+/*
+ * Fallback faces for the moment before the real fonts arrive (D-018). Both fonts load with
+ * font-display: block, so the text is invisible until then, but the page is still laid out with
+ * the fallback; if its lines break differently, everything below moves when the font lands. Each
+ * face scales a system font (size-adjust) so this site's own text breaks into the same lines.
+ * Line heights are unitless, so size-adjust leaves them alone. Each value was swept in Chrome on
+ * every page at eight widths from 320 to 1440 px, counting elements whose line count differs from
+ * the real font's (2026-12-18):
+ *   display (Bricolage bold, wdth 75): Impact at 89%, 4 of 464 headings differ; Arial Bold at 64%,
+ *     also 4 (Impact first: it is condensed, so its words track Bricolage's more closely)
+ *   text (Bricolage, normal width): Arial at 105%, 23 of 320 paragraphs differ, most with mixed fonts
+ *   data (Martian Mono, wdth 87.5): 1.080 x Menlo's 0.602 em advance; Consolas has 0.550 em and
+ *     Courier New 0.600 em, so 118.2% and 108.3%
+ * Arial and Liberation Sans share metrics, as do Menlo and DejaVu Sans Mono.
+ */
+@font-face {
+  font-family: "Trivet Display Fallback";
+  src: local("Impact"), local("Impact-Regular");
+  font-weight: 100 900;
+  size-adjust: 89%;
+}
+@font-face {
+  font-family: "Trivet Display Fallback Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 100 900;
+  size-adjust: 64%;
+}
+@font-face {
+  font-family: "Trivet Text Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 100 500;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Trivet Text Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 900;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Trivet Mono Fallback";
+  src: local("Menlo"), local("Menlo-Regular"), local("DejaVu Sans Mono"), local("DejaVuSansMono");
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: "Trivet Mono Fallback Consolas";
+  src: local("Consolas");
+  size-adjust: 118.2%;
+}
+@font-face {
+  font-family: "Trivet Mono Fallback Courier";
+  src: local("Courier New"), local("CourierNewPSMT");
+  size-adjust: 108.3%;
+}
+
 @theme {
   /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-martian), ui-monospace, monospace;
+  /* Each family is followed by a fallback sized to break lines where it will (see below). */
+  --font-display: var(--font-bricolage), "Trivet Display Fallback", "Trivet Display Fallback Arial", sans-serif;
+  --font-sans: var(--font-bricolage), "Trivet Text Fallback", sans-serif;
+  --font-mono: var(--font-martian), "Trivet Mono Fallback", "Trivet Mono Fallback Consolas",
+    "Trivet Mono Fallback Courier", monospace;
 
   --text-display: clamp(2.25rem, 1.3rem + 3.6vw, 5rem);
   --text-display--line-height: 0.95;

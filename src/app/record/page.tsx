@@ -44,7 +44,7 @@ export default function RecordPage({ searchParams }: { searchParams: Promise<Rec
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-x-16">
         <div>
           <p className="font-mono text-label uppercase wdth-data text-text-muted">The record, from testnet events</p>
-          <h1 className="mt-3 max-w-[18ch] pb-2 font-display text-display font-bold uppercase wdth-display text-balance">
+          <h1 className="mt-3 max-w-[8.3em] pb-2 font-display md:max-w-[8.1em] xl:max-w-[7.7em] text-display font-bold uppercase wdth-display text-balance">
             {CLAIM}
           </h1>
           <p className="mt-6 max-w-[60ch] text-lede text-pretty text-text-muted">

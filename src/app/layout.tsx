@@ -12,8 +12,16 @@ const bricolage = Bricolage_Grotesque({
   axes: ["opsz", "wdth"],
   variable: "--font-bricolage",
   display: "block",
+  // Our own fallbacks, sized to these fonts' condensed and data widths, are in globals.css (D-018).
+  adjustFontFallback: false,
 });
-const martian = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-martian", display: "block" });
+const martian = Martian_Mono({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-martian",
+  display: "block",
+  adjustFontFallback: false,
+});
 
 // Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
 const host =
