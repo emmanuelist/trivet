@@ -1,0 +1,18 @@
+# 2026-12-18T14:39:38Z · node scripts/blend-mainnet.mjs
+Blend mainnet, read at ledger 66,062,675 via https://mainnet.sorobanrpc.com
+
+Pool CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD
+  oracle   CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS
+  sources  1: Reflector (CEX/DEX) CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN
+  assets   3, reading source index 0
+  holdings XLM 68,409 USD · USDC 12,861,966 USD · EURC 39,708 USD
+  total    12,970,083 USD, valued at the pool's own oracle prices
+
+Pool CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO
+  oracle   CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS
+  sources  1: Reflector (CEX/DEX) CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN
+  assets   3, reading source index 0
+  holdings XLM 80,440,920 USD · USDC 1,736,951 USD · EURC 10,451 USD
+  total    82,188,322 USD, valued at the pool's own oracle prices
+
+Priced through an oracle with exactly one source: 95,158,405 USD of 95,158,405 USD in these pools.

@@ -25,6 +25,12 @@ On 22 February 2026 that happened to the YieldBlox pool on Blend, on Stellar mai
 
 Both read from Horizon; the raw responses are saved in [`docs/evidence/`](docs/evidence/).
 
+## Who it's for
+
+Blend pool creators, and the lenders who supply those pools. Today the two largest pools listed in the Blend app hold about **95 million USD** (12.97M and 82.19M at their own prices), and both take every price, for XLM, USDC and EURC, from an oracle adapter that reads **exactly one source**: Reflector's CEX/DEX feed. That feed is an aggregate of external exchanges and far harder to move than the thin DEX market behind 22 Feb, but it is still one network: if it stalls or misreports, nothing in the pool checks it. A pool priced by Trivet needs a second, separately operated network to agree before it lends. Read it yourself, no keys: `node scripts/blend-mainnet.mjs` ([E-029](docs/EVIDENCE.md)).
+
+Blend fixes a pool's oracle when the pool is deployed, so Trivet is for new pools, or for a pool migrating its lenders to a new deployment.
+
 ## How Trivet works
 
 Trivet is one Soroban contract that a Blend pool uses as its oracle, through the same SEP-40 `lastprice` call the pool already makes.

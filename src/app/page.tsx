@@ -6,6 +6,8 @@ import net from "@/lib/network.json";
 import record from "@/lib/replay-record.json";
 import site from "@/lib/site.json";
 
+const REPO = "https://github.com/emmanuelist/trivet";
+
 // Home: the claim as the h1, and Trivet's live decision for XLM in the first HTML response.
 // Phones read claim, the way to the replay, level, description; from 1024 px the level takes the
 // right column and the claim, the action and the description stack on the left. The decision is
@@ -56,6 +58,12 @@ function Refused() {
           refused the same borrow
         </a>
         : RedStone and Chainlink agreed, and the jump was overruled.
+      </p>
+      <p className="mt-3 max-w-measure font-mono text-label wdth-data text-text-muted">
+        Today about 95M USD in Blend&rsquo;s two largest pools is priced through one source.{" "}
+        <a className={link} href={`${REPO}/blob/main/docs/evidence/blend-mainnet-oracles-2026-12-18.txt`}>
+          Mainnet ledger 66,062,675
+        </a>
       </p>
     </section>
   );
