@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ asset: st
 // boundary keeps a navigation between them instant.
 export default function AssetLevel({ params }: { params: Promise<{ asset: string }> }) {
   return (
-    <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-16">
       <Suspense fallback={<div className="min-h-[60rem]" aria-hidden="true" />}>
         <AssetBody params={params} />
       </Suspense>

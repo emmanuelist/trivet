@@ -10,7 +10,7 @@ import { RANGES, readRecord, streaks, type InstanceKey, type Range, type Streak 
 import { NETWORK_NAME, NETWORKS } from "@/lib/trivet-types";
 
 export const metadata: Metadata = {
-  title: "Record · Trivet",
+  title: "Record",
   description:
     "Every decision Trivet made on Stellar testnet, refusals included, read back from the chain: each verdict with the three readings behind it and its transaction.",
 };
@@ -40,7 +40,7 @@ const RANGE_WORD: Record<Range, string> = { "24h": "24 hours", "7d": "7 days" };
 
 export default function RecordPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
-    <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-16">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-x-16">
         <div>
           <p className="font-mono text-label uppercase wdth-data text-text-muted">The record, from testnet events</p>

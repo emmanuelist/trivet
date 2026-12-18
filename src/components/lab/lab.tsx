@@ -49,7 +49,7 @@ function presets(seed: LabSeed): { id: string; name: string; note: string; state
   const stale = (i: number): Net => ({ factor: 100_000, age: AGES.find((a) => a > seed.windows[i] * 1.5) ?? 36 * 3_600, silent: false });
   const JUMP = 10_094_000;
   return [
-    { id: "live", name: "As read", note: "The three networks as testnet returned them.", state: live },
+    { id: "live", name: "As read on testnet", note: "The three networks as testnet returned them.", state: live },
     { id: "jump", name: "One network jumps 100×", note: "Reflector passes 22 Feb's 100.94× price; the other two are fresh.", state: [fresh(0, JUMP), fresh(1), fresh(2)] },
     { id: "quiet", name: "One goes quiet", note: "Chainlink returns nothing; the other two still agree.", state: [fresh(0), fresh(1), { factor: 100_000, age: 60, silent: true }] },
     { id: "stale", name: "Two go stale", note: "RedStone and Chainlink stop publishing past their windows.", state: [fresh(0), stale(1), stale(2)] },
@@ -112,9 +112,17 @@ export function Lab({ seed }: { seed: LabSeed }) {
           <div role="alert" className="border border-wide p-5">
             <h2 className="font-display text-h3 font-bold uppercase wdth-display text-wide">The rule did not load</h2>
             <p className="mt-2 text-body text-text-muted">
-              {error}. The Lab runs Trivet&rsquo;s rule in this browser and shows nothing without it. Reload the page to try
-              again.
+              The Lab runs Trivet&rsquo;s rule in this browser and shows nothing without it. Reload the page to try again;
+              the same rule decides on chain on the{" "}
+              <a className="underline decoration-border underline-offset-4 hover:text-text" href="/record">
+                record
+              </a>
+              .
             </p>
+            <details className="mt-3 font-mono text-label wdth-data text-text-muted">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center">What the browser reported</summary>
+              <p className="mt-1 [overflow-wrap:anywhere]">{error}</p>
+            </details>
           </div>
         ) : read && out ? (
           <LevelElevation

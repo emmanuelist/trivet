@@ -33,7 +33,7 @@ function Claim({ text }: { text: string }) {
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-20">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-20">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] lg:gap-x-16 lg:gap-y-8">
         <h1 className="font-display text-display font-bold uppercase wdth-display pb-2 text-balance lg:col-start-1 lg:row-start-1 lg:self-end">
           <Claim text={site.thesis} />

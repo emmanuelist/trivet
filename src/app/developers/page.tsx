@@ -48,7 +48,7 @@ const MEASURE = `git clone ${REPO} && cd trivet && pnpm install && node scripts/
 
 export default function Developers() {
   return (
-    <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-16">
       <p className="font-mono text-label uppercase wdth-data text-text-muted">For developers</p>
       <h1 className="mt-3 max-w-[8.3em] pb-2 font-display md:max-w-[8.1em] xl:max-w-[7.7em] text-display font-bold uppercase wdth-display text-balance">
         One address in a pool&rsquo;s oracle slot.

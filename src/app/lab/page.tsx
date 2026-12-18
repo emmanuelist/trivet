@@ -20,7 +20,7 @@ export default async function LabPage() {
   const read = await readLevel("XLM", net.trivet);
 
   return (
-    <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-16">
       <p role="note" className="border border-border bg-surface-raised px-4 py-3 text-small text-pretty text-text-muted">
         <span className="mr-2 font-mono uppercase wdth-data text-text">Simulated, on purpose</span>
         The readings are yours. The rule is Trivet&rsquo;s own, compiled from the contract&rsquo;s source and run in this

@@ -30,7 +30,8 @@ const origin = host ? `https://${host}` : `http://localhost:${process.env.PORT ?
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
-  title: `${site.name} · ${site.thesis}`,
+  // Each page names itself; the template adds the product, so every tab reads "Page · Trivet".
+  title: { default: `${site.name} · ${site.thesis}`, template: `%s · ${site.name}` },
   description: site.thesis,
   openGraph: { title: site.name, description: site.thesis, type: "website" },
   twitter: { card: "summary_large_image", title: site.name, description: site.thesis },
@@ -42,6 +43,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${bricolage.variable} ${martian.variable}`}>
       <body className="antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:bg-accent focus:px-4 focus:font-mono focus:text-small focus:uppercase focus:text-on-accent"
+        >
+          Skip to content
+        </a>
         <Masthead />
         {children}
         <SiteFooter />

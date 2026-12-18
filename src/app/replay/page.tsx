@@ -9,7 +9,7 @@ import { readReplay } from "@/lib/replay";
 import record from "@/lib/replay-record.json";
 
 export const metadata: Metadata = {
-  title: "Replay · Trivet",
+  title: "Replay",
   description:
     "The 22 Feb 2026 oracle jump, replayed on Stellar testnet: a pool priced by one feed lends against a 100× price; a pool priced by Trivet keeps the price two networks agree on.",
 };
@@ -90,7 +90,7 @@ function LiveShape() {
 
 export default function ReplayPage() {
   return (
-    <main className="mx-auto max-w-page px-4 py-10 sm:px-8 sm:py-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-page outline-none px-4 py-10 sm:px-8 sm:py-16">
       {/* Phones read the claim, then the result, then the story; from 1024 px the result sits beside them. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-x-16 lg:gap-y-6">
         <div className="lg:col-start-1 lg:row-start-1">

@@ -184,7 +184,7 @@ export function Provenance({ read }: { read: Read }) {
       >
         Trivet {shortAddress(read.contract)}
       </a>{" "}
-      on {net.network}
+      on&nbsp;{net.network.replaceAll(" ", "\u00a0")}
     </p>
   );
 }
