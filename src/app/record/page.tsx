@@ -330,6 +330,7 @@ function Entry({ s }: { s: Streak }) {
       <a
         className="inline-flex min-h-11 items-center font-mono text-label uppercase wdth-data underline decoration-border underline-offset-4 hover:text-text"
         href={`${net.explorer}/tx/${s.last.tx}`}
+        aria-label={`Transaction ${s.last.tx.slice(0, 8)}, ${s.asset}, ${utcTime(s.last.at)}`}
       >
         Transaction {s.last.tx.slice(0, 8)}…
       </a>

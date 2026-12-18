@@ -152,6 +152,47 @@
     outline-offset: 2px;
   }
 
+  /* The level's bubble, the one expressive motion: it settles into place like a spirit level's
+     bubble on first paint, glides when the readings move, and drains away on a refusal. */
+  .level-bubble {
+    transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .level-bubble-body {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    scale: 0.2 0.6;
+    transition:
+      opacity 220ms ease-out,
+      scale 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .level-bubble[data-on] .level-bubble-body {
+    opacity: 1;
+    scale: 1;
+    animation: bubble-settle 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .level-empty {
+    animation: level-fade 260ms 120ms ease-out both;
+  }
+  @keyframes bubble-settle {
+    0% {
+      translate: -56px 0;
+      opacity: 0;
+    }
+    55% {
+      translate: 7px 0;
+      opacity: 1;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+  @keyframes level-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -160,6 +201,14 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    /* Under reduced motion the bubble does not travel: it fades in place. */
+    .level-bubble,
+    .level-bubble-body {
+      transition: opacity 200ms ease-out !important;
+    }
+    .level-bubble[data-on] .level-bubble-body {
+      animation: level-fade 200ms ease-out both !important;
     }
   }
 }

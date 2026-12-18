@@ -143,6 +143,36 @@ export function LegReadout({ leg }: { leg: LegView }) {
   );
 }
 
+/** How to read the level, drawn with the level's own marks. */
+export function LevelKey() {
+  const item = "inline-flex items-center gap-2";
+  return (
+    <figcaption className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-label wdth-data text-text-muted">
+      <span className={item}>
+        <svg viewBox="0 0 22 10" className="h-2.5 w-5.5" aria-hidden="true">
+          <rect x="0" y="0" width="22" height="10" rx="5" className={FILL.agreed} />
+        </svg>
+        the agreed price
+      </span>
+      <span className={item}>
+        <svg viewBox="0 0 22 12" className="h-3 w-5.5" aria-hidden="true">
+          <line x1="3" x2="3" y1="0" y2="12" strokeWidth="2" className={STROKE.leg} />
+          <line x1="19" x2="19" y1="0" y2="12" strokeWidth="2" className={STROKE.leg} />
+        </svg>
+        the tolerance: readings inside it agree
+      </span>
+      <span className={item}>
+        <svg viewBox="0 0 22 6" className="h-1.5 w-5.5" aria-hidden="true">
+          {[0, 4, 8, 12, 16, 20].map((x, i) => (
+            <rect key={x} x={x} y="0" width="2.5" height="6" className={i < 2 ? "fill-divider" : FILL.agreed} />
+          ))}
+        </svg>
+        freshness left
+      </span>
+    </figcaption>
+  );
+}
+
 /** Where and when the level was read, linked to the contract. */
 export function Provenance({ read }: { read: Read }) {
   return (

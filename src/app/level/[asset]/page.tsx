@@ -122,7 +122,7 @@ async function Rules({ code, priced }: { code: AssetCode; priced: string }) {
       <p className="mt-2 max-w-measure text-body text-pretty text-text-muted">
         Fixed when the contract was deployed: no admin key, no setter. A different rule would be a different contract.
       </p>
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 font-mono [&_dd]:min-h-11 [&_dt]:flex [&_dt]:min-h-11 [&_dt]:items-center text-small wdth-data">
+      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 gap-y-1 font-mono [&_dd]:min-h-11 [&_dt]:flex [&_dt]:min-h-11 [&_dt]:items-center text-small wdth-data">
         <dt className="text-text-muted">Agreement</dt>
         <dd className="flex items-center">
           within ±{(feed.tolerance_bps / 100).toFixed(2)}% of the median, two of three
@@ -131,7 +131,7 @@ async function Rules({ code, priced }: { code: AssetCode; priced: string }) {
           <div key={n} className="contents">
             <dt className="text-text-muted">{NETWORK_NAME[n]}</dt>
             <dd className="flex flex-wrap items-center gap-x-3">
-              <span>fresh for {duration(Number(feed.windows[n]))}</span>
+              <span className="inline-flex min-h-11 items-center">fresh for {duration(Number(feed.windows[n]))}</span>
               <a
                 className="inline-flex min-h-11 items-center text-text-muted underline decoration-border underline-offset-4 hover:text-text"
                 href={`${net.explorer}/contract/${sources[n]}`}

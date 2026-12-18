@@ -146,3 +146,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 - The review's ten lowest-severity findings (tab titles per page, the 404 page's copy, a skip link, Lab scenarios in the URL, and similar), until the higher ones are done and checked.
 - A screen-reader pass by an automated tool standing in for a person: axe and keyboard checks run on every page; a spoken VoiceOver pass needs a person and is recorded when done.
 **Alternatives:** do them now, at the cost of the fixes that change what a first-time reader understands.
+
+## D-021 · One motion, on the level's bubble · 2026-12-18 · accepted
+**Context:** The level is the one object every page shares, and nothing on the site moved. A reader new to it also had no key to its marks.
+**Decision:** the bubble is the only expressive motion. It settles into place on first paint (760 ms, a small overshoot, as a spirit level's bubble does), glides when the readings move in the Lab (420 ms ease-out), and on a refusal shrinks and fades as the "no level · no price" line appears. Under reduced motion it fades in place and never travels. The level's figure carries a caption drawn with its own marks: the agreed price, the tolerance, the freshness left.
+**Alternatives:** motion on the legs and readouts as well (more to watch, and the bubble is the verdict); no motion (the Lab's changes jump, and a refusal reads as a missing element rather than a state).

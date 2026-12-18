@@ -263,7 +263,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
               <h3 id="pool-single" className="font-display text-h2 font-bold uppercase wdth-display">
                 One feed
               </h3>
-              <p className="mt-1 text-small text-text-muted">
+              <p className="mt-1 text-body text-text-muted">
                 A Blend pool priced by ReplayFeed alone: one source, passed through, as on 22 Feb.
               </p>
             </header>
@@ -314,7 +314,7 @@ export function ReplayLive({ initial }: { initial: ReplayView }) {
               <h3 id="pool-trivet" className="font-display text-h2 font-bold uppercase wdth-display">
                 Trivet
               </h3>
-              <p className="mt-1 text-small text-text-muted">
+              <p className="mt-1 text-body text-text-muted">
                 A Blend pool priced by Trivet, with ReplayFeed in Reflector&rsquo;s slot beside RedStone and Chainlink.
               </p>
             </header>

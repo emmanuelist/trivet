@@ -1,7 +1,7 @@
 // The level in elevation (D-008): the trivet seen from the side. Three machined legs rise from their feet to
 // the vial; each lands where its network reads against the median, and the bubble is the price.
 
-import { FILL, LegReadout, PriceFigure, Provenance, STROKE, VerdictChip } from "./parts";
+import { FILL, LegReadout, LevelKey, PriceFigure, Provenance, STROKE, VerdictChip } from "./parts";
 import { SPAN, view, type LegView, type Read } from "./model";
 
 export const W = 600;
@@ -136,34 +136,29 @@ export function LevelElevation({
           ))}
           <rect x={CX - HALF} y={VY} width={HALF * 2} height={VH} rx={VH / 2} fill="none" strokeWidth="5" className={STROKE.leg} />
 
-          {/* the bubble: spans the agreeing readings */}
-          {v.bubble ? (
-            <g>
-              {(() => {
-                const x0 = vx(v.bubble.from);
-                const x1 = vx(v.bubble.to);
-                const w = Math.max(64, x1 - x0 + 40);
-                const bx = (x0 + x1) / 2 - w / 2;
-                return (
-                  <>
-                    <rect x={bx} y={VY + 11} width={w} height={VH - 22} rx={(VH - 22) / 2} className={FILL.agreed} />
-                    <rect x={bx} y={VY + 11} width={w} height={VH - 22} rx={(VH - 22) / 2} fill="url(#a-gloss)" />
-                  </>
-                );
-              })()}
+          {/* the bubble: spans the agreeing readings. It settles in on first paint, glides when the readings
+              move (the Lab), and drains away on a refusal; see .level-bubble in globals.css. */}
+          {(() => {
+            const x0 = v.bubble ? vx(v.bubble.from) : CX;
+            const x1 = v.bubble ? vx(v.bubble.to) : CX;
+            const w = Math.max(64, x1 - x0 + 40);
+            const mid = (x0 + x1) / 2;
+            return (
+              <g className="level-bubble" data-on={v.bubble ? "" : undefined} style={{ transform: `translateX(${mid - CX}px)` }}>
+                <g className="level-bubble-body">
+                  <rect x={CX - w / 2} y={VY + 11} width={w} height={VH - 22} rx={(VH - 22) / 2} className={FILL.agreed} />
+                  <rect x={CX - w / 2} y={VY + 11} width={w} height={VH - 22} rx={(VH - 22) / 2} fill="url(#a-gloss)" />
+                </g>
+              </g>
+            );
+          })()}
+          {!v.bubble && (
+            <g className="level-empty">
+              <rect x={CX - 150} y={VY + 12} width="300" height={VH - 24} className="fill-surface-raised" />
+              <text x={CX} y={VY + VH / 2 + 8} textAnchor="middle" className={`font-mono text-[22px] uppercase ${FILL[v.tone]}`}>
+                no level · no price
+              </text>
             </g>
-          ) : (
-            <>
-            <rect x={CX - 150} y={VY + 12} width="300" height={VH - 24} className="fill-surface-raised" />
-            <text
-              x={CX}
-              y={VY + VH / 2 + 8}
-              textAnchor="middle"
-              className={`font-mono text-[22px] uppercase ${FILL[v.tone]}`}
-            >
-              no level · no price
-            </text>
-            </>
           )}
 
           {/* ground and legs, ordered by reading so they never cross */}
@@ -172,6 +167,7 @@ export function LevelElevation({
             <Leg key={leg.network} leg={leg} foot={FEET[i]} />
           ))}
         </svg>
+        <LevelKey />
       </figure>
 
       <div className="mt-2 grid grid-cols-3 gap-3 sm:gap-6">
